@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#7BAE8A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Park Kardeşliği</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Fraunces:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:#dde8dc}
+:root{
+  --sage:#7BAE8A;--sage-l:#B8D4BE;--sage-p:#EAF3EE;
+  --sky:#7AACCB;--sky-l:#B5D4E8;--sky-p:#E8F3F9;
+  --cream:#F7F4EF;--sand:#EDE8E0;
+  --dark:#2C3A2E;--mid:#5A6E5C;--soft:#8FA490;
+  --white:#fff;--r:16px;--rs:12px;
+}
+#app{position:relative;width:100%;max-width:430px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--cream);overflow:hidden}
+.sbar{background:var(--white);padding:12px 20px 8px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:1}
+.sbar-time{font-size:13px;font-weight:500;color:var(--dark)}
+.sbar-dots{display:flex;gap:5px}
+.sdot{width:6px;height:6px;border-radius:50%}
+.screen{flex:1;display:none;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+
+/* ONBOARD */
+#s-onboard{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:center;padding:24px 22px 48px;text-align:center;background:linear-gradient(160deg,#EAF3EE,#E8F3F9 60%,#EDF0EA)}
+.logo-box{width:68px;height:68px;background:var(--white);border-radius:20px;border:1.5px solid rgba(123,174,138,.25);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.app-name{font-family:'Fraunces',serif;font-weight:300;font-size:25px;color:var(--dark);margin-bottom:6px}
+.app-sub{font-size:12px;color:var(--soft);line-height:1.6;max-width:230px;margin:0 auto 26px}
+.ibox{width:100%;background:var(--white);border-radius:var(--rs);border:1.5px solid rgba(123,174,138,.2);padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ibox input{flex:1;border:none;outline:none;font-size:15px;font-family:'DM Sans',sans-serif;background:transparent;color:var(--dark);min-width:0}
+.ibox input::placeholder{color:var(--soft)}
+.isep{width:1px;height:18px;background:rgba(123,174,138,.2);flex-shrink:0}
+.ipre{font-size:14px;font-weight:500;color:var(--mid);flex-shrink:0}
+.vbox{width:100%;background:var(--white);border-radius:var(--rs);border:1.5px solid rgba(123,174,138,.2);padding:11px 12px;margin-bottom:8px}
+.vlbl{font-size:10px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;text-align:left}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gbtn{background:var(--cream);border:1.5px solid rgba(123,174,138,.2);border-radius:9px;padding:8px 3px;font-size:11px;font-weight:500;color:var(--mid);cursor:pointer;font-family:'DM Sans',sans-serif;line-height:1.3;text-align:center;transition:all .12s}
+.gbtn.sg{background:var(--sage-p);border-color:var(--sage);color:var(--dark)}
+.gbtn.sb{background:var(--sky-p);border-color:var(--sky);color:var(--dark)}
+.more-btn{width:100%;margin-top:6px;background:transparent;border:1.5px dashed rgba(123,174,138,.3);border-radius:9px;padding:7px;font-size:11px;color:var(--soft);cursor:pointer;font-family:'DM Sans',sans-serif}
+.color-row{width:100%;background:var(--white);border-radius:var(--rs);border:1.5px solid rgba(123,174,138,.2);padding:11px 14px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.cdot{width:18px;height:18px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(0,0,0,.1)}
+.cname{font-size:13px;font-weight:500;color:var(--soft)}
+.btn-go{width:100%;background:var(--sage);color:white;border:none;border-radius:var(--rs);padding:14px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;margin-top:14px}
+.hint-txt{font-size:11px;color:var(--soft);margin-top:7px}
+
+/* MAP */
+#s-map{position:relative}
+#map-area{flex:1;position:relative;overflow:hidden;min-height:0}
+.map-top{position:absolute;top:0;left:0;right:0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;z-index:10}
+.map-logo{font-family:'Fraunces',serif;font-weight:300;font-size:14px;color:var(--dark);background:white;padding:6px 12px;border-radius:20px;border:1px solid rgba(123,174,138,.2);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.live-pill{background:white;border-radius:20px;padding:5px 11px;font-size:11px;color:var(--sky);font-weight:500;border:1px solid rgba(122,172,203,.3);box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:center;gap:5px}
+.ldot{width:6px;height:6px;background:var(--sage);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.toast{position:absolute;top:58px;left:11px;right:11px;background:var(--dark);color:white;border-radius:var(--rs);padding:10px 14px;font-size:12px;display:flex;align-items:center;gap:8px;z-index:20;box-shadow:0 4px 20px rgba(0,0,0,.18);transition:opacity .3s;pointer-events:none}
+.toast.hide{opacity:0}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--sage);flex-shrink:0}
+.bsheet{background:var(--white);border-radius:24px 24px 0 0;padding:15px 15px 26px;border-top:1px solid rgba(123,174,138,.1);flex-shrink:0}
+.dh{width:34px;height:4px;background:var(--sand);border-radius:2px;margin:0 auto 13px}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+.act-btn{border-radius:var(--rs);padding:14px 9px;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:'DM Sans',sans-serif}
+.act-btn.ag{background:var(--sage-p);border:1.5px solid rgba(123,174,138,.3)}
+.act-btn.ab{background:var(--sky-p);border:1.5px solid rgba(122,172,203,.3)}
+.aico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.aico.g{background:var(--sage-l)}.aico.b{background:var(--sky-l)}
+.atitle{font-size:13px;font-weight:500;color:var(--dark)}
+.asub{font-size:10px;color:var(--soft);text-align:center;line-height:1.3}
+.nearby{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid rgba(123,174,138,.1)}
+.ndot{width:7px;height:7px;border-radius:50%;background:var(--sage)}
+.ncar{font-size:12px;font-weight:500;color:var(--dark)}
+.ndist{font-size:10px;color:var(--soft);margin-top:1px}
+.gobtn{background:var(--sky-p);border:1px solid rgba(122,172,203,.3);border-radius:9px;padding:6px 12px;font-size:11px;font-weight:500;color:var(--sky);cursor:pointer;font-family:'DM Sans',sans-serif}
+.sov{position:absolute;inset:0;background:var(--sage-p);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+.sov.on{opacity:1;pointer-events:all}
+.scirc{width:72px;height:72px;background:var(--sage);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:16px;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+
+/* PROFILE */
+#s-profile{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 36px}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.avatar{width:50px;height:50px;border-radius:15px;background:var(--sage-p);border:1.5px solid rgba(123,174,138,.3);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:20px;color:var(--sage);flex-shrink:0}
+.pname{font-weight:500;font-size:15px;color:var(--dark)}
+.pjoin{font-size:11px;color:var(--soft);margin-top:2px}
+.stats{display:flex;gap:7px;margin-bottom:18px}
+.stat{flex:1;background:var(--white);border-radius:var(--rs);border:1px solid rgba(123,174,138,.14);padding:10px 8px;text-align:center}
+.sn{font-family:'Fraunces',serif;font-size:21px;font-weight:300;color:var(--dark);line-height:1;margin-bottom:3px}
+.sl{font-size:10px;color:var(--soft)}
+.sec-lbl{font-size:10px;font-weight:500;color:var(--soft);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.cards{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.tcard{background:var(--white);border-radius:var(--rs);border:1px solid rgba(123,174,138,.12);padding:10px 12px;display:flex;align-items:center;gap:10px}
+.tico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.tico.s{background:var(--sage-p)}.tico.k{background:var(--sky-p)}.tico.d{background:var(--sand)}
+.tmsg{font-size:12px;color:var(--dark);line-height:1.4}
+.tfrom{font-size:10px;color:var(--soft);margin-top:1px}
+.dbox{background:linear-gradient(135deg,var(--sage-p),var(--sky-p));border-radius:var(--r);padding:16px;border:1px solid rgba(123,174,138,.2);text-align:center}
+.dt{font-family:'Fraunces',serif;font-weight:300;font-size:14px;color:var(--dark);margin-bottom:4px}
+.ds{font-size:11px;color:var(--soft);line-height:1.5;margin-bottom:12px}
+.amts{display:flex;gap:5px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.amt{background:white;border:1.5px solid rgba(123,174,138,.3);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:500;color:var(--mid);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s;white-space:nowrap}
+.amt.on{background:var(--sage);border-color:var(--sage);color:white}
+.pays{display:flex;gap:6px;justify-content:center}
+.pbtn{background:var(--dark);color:white;border:none;border-radius:8px;padding:8px 15px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.pbtn.g{background:var(--sage)}
+.rate-info{font-size:10px;color:var(--soft);margin-top:6px;min-height:14px}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.pay-method{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--white);border:1.5px solid rgba(123,174,138,.25);border-radius:11px;padding:11px 8px;font-size:12px;font-weight:500;color:var(--dark);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s}
+.pay-method:active{transform:scale(.97);background:var(--sage-p)}
+.pay-method.pp{border-color:rgba(0,156,222,.25);color:#003087}
+.pay-method.pp:active{background:#E8F4FF}
+.pay-method.cc{border-color:rgba(123,174,138,.25);color:var(--mid)}
+.pay-method.cc:active{background:var(--sage-p)}
+
+/* NAV */
+#nav{background:var(--white);border-top:1px solid rgba(123,174,138,.1);padding:7px 20px 16px;display:none;justify-content:space-around;flex-shrink:0}
+#nav.on{display:flex}
+.ni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px}
+.nl{font-size:10px;color:var(--soft)}
+.nl.on{color:var(--sage);font-weight:500}
+
+/* MODALS */
+.mback{position:absolute;inset:0;background:rgba(44,58,46,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.mback.on{opacity:1;pointer-events:all}
+.mpanel{background:var(--white);border-radius:24px 24px 0 0;width:100%;max-width:430px;max-height:82vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .25s cubic-bezier(.32,.72,0,1)}
+.mback.on .mpanel{transform:translateY(0)}
+.mhead{padding:16px 18px 12px;border-bottom:1px solid rgba(123,174,138,.1);flex-shrink:0}
+.mhandle{width:34px;height:4px;background:var(--sand);border-radius:2px;margin:0 auto 12px}
+.mtitle{font-family:'Fraunces',serif;font-weight:300;font-size:17px;color:var(--dark);margin-bottom:2px}
+.msub{font-size:11px;color:var(--soft)}
+.msearch{margin-top:10px;background:var(--cream);border-radius:var(--rs);border:1.5px solid rgba(123,174,138,.2);padding:8px 12px;display:flex;align-items:center;gap:7px}
+.msearch input{border:none;outline:none;font-size:14px;font-family:'DM Sans',sans-serif;background:transparent;color:var(--dark);width:100%}
+.mlist{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding:5px 0}
+.mrow{display:flex;align-items:center;gap:12px;padding:11px 18px;cursor:pointer;transition:background .1s}
+.mrow:active{background:var(--sage-p)}
+.mrow-main{font-size:14px;color:var(--dark);flex:1}
+.mrow-sub{font-size:11px;color:var(--soft)}
+.mconfirm{padding:20px 18px 34px}
+.mc-title{font-family:'Fraunces',serif;font-weight:300;font-size:19px;color:var(--dark);margin-bottom:5px}
+.mc-sub{font-size:13px;color:var(--soft);margin-bottom:16px;line-height:1.5}
+.mc-info{background:var(--sage-p);border-radius:var(--rs);padding:11px 12px;font-size:12px;color:var(--mid);margin-bottom:16px;line-height:1.7;border:1px solid rgba(123,174,138,.2)}
+.mc-info strong{color:var(--dark)}
+.mc-ok{width:100%;background:var(--sage);color:white;border:none;border-radius:var(--rs);padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;margin-bottom:7px}
+.mc-cancel{width:100%;background:transparent;color:var(--soft);border:none;border-radius:var(--rs);padding:10px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer}
+/* card form */
+.card-form{padding:20px 18px 34px;display:flex;flex-direction:column;gap:10px}
+.cf-title{font-family:'Fraunces',serif;font-weight:300;font-size:19px;color:var(--dark);margin-bottom:2px}
+.cf-sub{font-size:12px;color:var(--soft);margin-bottom:4px}
+.cf-field{display:flex;flex-direction:column;gap:4px}
+.cf-label{font-size:10px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.cf-input{background:var(--cream);border:1.5px solid rgba(123,174,138,.2);border-radius:10px;padding:11px 13px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--dark);outline:none;width:100%;transition:border-color .15s}
+.cf-input:focus{border-color:var(--sage)}
+.cf-input::placeholder{color:var(--soft)}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf-secure{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--soft);margin-top:2px}
+.cf-ok{width:100%;background:var(--sage);color:white;border:none;border-radius:var(--rs);padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="sbar">
+    <span class="sbar-time" id="clock">9:41</span>
+    <div class="sbar-dots">
+      <div class="sdot" style="background:var(--sage)"></div>
+      <div class="sdot" style="background:var(--sky)"></div>
+      <div class="sdot" style="background:var(--sand)"></div>
+    </div>
+  </div>
+
+  <!-- ONBOARDING -->
+  <div class="screen on" id="s-onboard">
+    <div class="logo-box">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <circle cx="18" cy="18" r="13" stroke="#7BAE8A" stroke-width="1.5"/>
+        <path d="M11 22C11 16 25 16 25 22" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <circle cx="18" cy="13" r="2.6" fill="#7AACCB" opacity=".8"/>
+        <path d="M14.5 28L18 24.5L21.5 28" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+    <div class="app-name">Park Kardeşliği</div>
+    <div class="app-sub">Şehirde yardımlaşmanın en sade hali. Ücretsiz, reklamlı, karşılıksız.</div>
+
+    <div class="ibox">
+      <button onclick="openModal('m-country')" style="display:flex;align-items:center;gap:5px;background:none;border:none;cursor:pointer;padding:0;flex-shrink:0;font-family:'DM Sans',sans-serif">
+        <span id="ctry-flag" style="font-size:19px;line-height:1">🇹🇷</span>
+        <span id="ctry-code" class="ipre">+90</span>
+        <svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M1 1l3 3 3-3" stroke="#8FA490" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="isep"></div>
+      <input type="tel" id="phone-inp" placeholder="Telefon numarası">
+    </div>
+
+    <div class="vbox">
+      <div class="vlbl">Araç Markası</div>
+      <div class="g3" id="brand-grid"></div>
+      <button class="more-btn" onclick="openModal('m-brand')">+ Tüm markalar</button>
+    </div>
+
+    <div class="vbox" id="model-vbox" style="display:none">
+      <div class="vlbl">Model — <span id="model-brand-lbl" style="color:var(--sage)"></span></div>
+      <div class="g3" id="model-grid"></div>
+    </div>
+
+    <div class="color-row" onclick="openModal('m-color')">
+      <div>
+        <div class="vlbl" style="margin-bottom:5px">Araç Rengi</div>
+        <div style="display:flex;align-items:center;gap:7px">
+          <div class="cdot" id="color-dot" style="background:var(--sand)"></div>
+          <span class="cname" id="color-name">Renk seç...</span>
+        </div>
+      </div>
+      <svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M1 1l3 3 3-3" stroke="#8FA490" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <button class="btn-go" onclick="doLogin()">OTP Gönder &amp; Başla</button>
+    <div class="hint-txt">Şifre yok · Sadece telefon · 30 saniyede hazır</div>
+  </div>
+
+  <!-- MAP -->
+  <div class="screen" id="s-map">
+    <div id="map-area">
+      <!-- Leaflet harita buraya yüklenir -->
+      <div id="leaflet-map" style="position:absolute;inset:0;z-index:1"></div>
+
+      <div class="map-top">
+        <div class="map-logo">Park Kardeşliği</div>
+        <div class="live-pill"><div class="ldot"></div><span id="live-cnt">2 boş yer</span></div>
+      </div>
+      <div class="toast hide" id="toast"><div class="tdot"></div><span id="toast-msg"></span></div>
+      <div class="sov" id="sov">
+        <div class="scirc">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M6 16l7 7L26 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div id="sov-title" style="font-family:'Fraunces',serif;font-weight:300;font-size:20px;color:var(--dark);margin-bottom:5px">Tamam!</div>
+        <div id="sov-sub" style="font-size:12px;color:var(--soft);text-align:center;max-width:200px;line-height:1.6"></div>
+      </div>
+    </div>
+    <div class="bsheet">
+      <div class="dh"></div>
+      <div class="act-grid">
+        <button class="act-btn ag" onclick="openModal('m-yerver')">
+          <div class="aico g">
+            <svg width="17" height="17" viewBox="0 0 18 18" fill="none"><path d="M9 2v10M9 2L6 5M9 2l3 3" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14h12" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <span class="atitle">Yer Ver</span>
+          <span class="asub">Çıkıyorum, yerim serbest</span>
+        </button>
+        <button class="act-btn ab" onclick="showToast('Yakındaki boş yerler haritada gösteriliyor.')">
+          <div class="aico b">
+            <svg width="17" height="17" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="#7AACCB" stroke-width="1.5"/><circle cx="9" cy="9" r="2" fill="#7AACCB"/><path d="M9 1v2M9 15v2M1 9h2M15 9h2" stroke="#7AACCB" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <span class="atitle">Yer Bul</span>
+          <span class="asub">Yakındaki boş yerleri gör</span>
+        </button>
+      </div>
+      <div class="nearby">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="ndot"></div>
+          <div>
+            <div class="ncar">Beyaz Megane · A. Kaya</div>
+            <div class="ndist">~80m · İstiklal Cad.</div>
+          </div>
+        </div>
+        <button class="gobtn" onclick="openModal('m-gidiyorum')">Gidiyorum</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="screen" id="s-profile">
+    <div class="ph">
+      <div class="avatar" id="p-avatar">A</div>
+      <div>
+        <div class="pname" id="p-name">Kullanıcı</div>
+        <div class="pjoin">Park Kardeşliği üyesi</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="sn">47</div><div class="sl">Yer Verdi</div></div>
+      <div class="stat"><div class="sn">12</div><div class="sl">Yer Buldu</div></div>
+      <div class="stat"><div class="sn" id="p-thanks" style="color:var(--sage)">38</div><div class="sl">Teşekkür</div></div>
+    </div>
+    <div class="sec-lbl">Gelen Teşekkür Kartları</div>
+    <div class="cards" id="p-cards">
+      <div class="tcard"><div class="tico s">🌿</div><div><div class="tmsg">"Çok işime yaradı, teşekkürler!"</div><div class="tfrom">Merve T. · Kadıköy · bugün</div></div></div>
+      <div class="tcard"><div class="tico k">✦</div><div><div class="tmsg">"Tam zamanında! Süper uygulama."</div><div class="tfrom">Burak S. · Beşiktaş · dün</div></div></div>
+      <div class="tcard"><div class="tico d">☕</div><div><div class="tmsg">"Harika bir yardımlaşma!"</div><div class="tfrom">Zeynep A. · Şişli · 3 gün önce</div></div></div>
+    </div>
+    <div class="dbox">
+      <div class="dt">☕ Sunucu Masraflarına Destek</div>
+      <div class="ds">Reklam yok, komisyon yok.<br>Sever misin bir kahve ısmarlarsın.</div>
+      <div class="amts" id="d-amts"></div>
+      <div class="rate-info" id="d-rate"></div>
+      <!-- Payment methods grid -->
+      <div class="pay-grid">
+        <button class="pay-method" onclick="doPay('apple')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M11.5 2C10.7 2 9.8 2.6 9.3 3.3 8.9 3.9 8.6 4.7 8.7 5.5 9.6 5.5 10.5 4.9 11 4.2 11.5 3.5 11.8 2.7 11.5 2Z" fill="currentColor"/><path d="M13.8 10.8C13.4 11.7 13.2 12.1 12.7 13 12 14.2 11.1 15 10.1 15 9.2 15 8.8 14.4 7.9 14.4 7 14.4 6.6 15 5.7 15 4.7 15 3.7 14.1 3 12.9 2 11.4 1.5 9.8 1.5 8.3 1.5 6 3 4.5 4.9 4.5 5.8 4.5 6.7 4.9 7.3 4.9 7.9 4.9 8.9 4.5 10 4.5 10.5 4.5 11.9 4.7 12.9 6.1 12 6.5 13.8 7.9 13.8 10.8Z" fill="currentColor"/></svg>
+          Apple Pay
+        </button>
+        <button class="pay-method" onclick="doPay('google')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><text y="13" font-size="13" fill="#4285F4" font-family="sans-serif" font-weight="700">G</text></svg>
+          Google Pay
+        </button>
+        <button class="pay-method pp" onclick="doPay('paypal')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12 3.5C12 5.4 10.7 7 8.5 7H6.5L5.8 11H3.5L5 3H9C10.7 3 12 4 12 5.5V3.5Z" fill="#003087"/><path d="M13 5.5C13 7.4 11.7 9 9.5 9H7.5L6.8 13H4.5L6 5H10C11.7 5 13 6 13 7.5V5.5Z" fill="#009cde" opacity=".8"/></svg>
+          PayPal
+        </button>
+        <button class="pay-method cc" onclick="openModal('m-card')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M1 6h14" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="8.5" width="3" height="1.5" rx=".5" fill="currentColor"/></svg>
+          Kredi Kartı
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div id="nav">
+    <div class="ni" onclick="goScreen('map')">
+      <svg width="21" height="21" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="7" stroke="#8FA490" stroke-width="1.4"/><circle cx="11" cy="11" r="2.2" fill="#8FA490"/><path d="M11 2v2M11 18v2M2 11h2M18 11h2" stroke="#8FA490" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span class="nl on" id="nl-map">Harita</span>
+    </div>
+    <div class="ni" onclick="showToast('Yeni bildirim yok.')">
+      <svg width="21" height="21" viewBox="0 0 22 22" fill="none"><rect x="4" y="7" width="14" height="10" rx="3" stroke="#8FA490" stroke-width="1.4"/><path d="M8 7V6a3 3 0 016 0v1" stroke="#8FA490" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span class="nl">Bildirimler</span>
+    </div>
+    <div class="ni" onclick="goScreen('profile')">
+      <svg width="21" height="21" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="9" r="3.5" stroke="#8FA490" stroke-width="1.4"/><path d="M4 19c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="#8FA490" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span class="nl" id="nl-profile">Profil</span>
+    </div>
+  </div>
+
+  <!-- MODAL: Country -->
+  <div class="mback" id="m-country" onclick="if(event.target===this)closeModal('m-country')">
+    <div class="mpanel">
+      <div class="mhead">
+        <div class="mhandle"></div>
+        <div class="mtitle">Ülke Seç</div>
+        <div class="msearch">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="#8FA490" stroke-width="1.3"/><path d="M9.5 9.5l2.5 2.5" stroke="#8FA490" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Ara... (Almanya, +49)" oninput="filterCountry(this.value)">
+        </div>
+      </div>
+      <div class="mlist" id="country-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Brand -->
+  <div class="mback" id="m-brand" onclick="if(event.target===this)closeModal('m-brand')">
+    <div class="mpanel">
+      <div class="mhead">
+        <div class="mhandle"></div>
+        <div class="mtitle">Araç Markası</div>
+        <div class="msearch">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="#8FA490" stroke-width="1.3"/><path d="M9.5 9.5l2.5 2.5" stroke="#8FA490" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Marka ara... (BMW, Toyota)" oninput="filterBrand(this.value)">
+        </div>
+      </div>
+      <div class="mlist" id="brand-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Color -->
+  <div class="mback" id="m-color" onclick="if(event.target===this)closeModal('m-color')">
+    <div class="mpanel">
+      <div class="mhead">
+        <div class="mhandle"></div>
+        <div class="mtitle">Araç Rengi</div>
+      </div>
+      <div class="mlist" id="color-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Yer Ver -->
+  <div class="mback" id="m-yerver" onclick="if(event.target===this)closeModal('m-yerver')">
+    <div class="mpanel">
+      <div class="mconfirm">
+        <div class="mhandle"></div>
+        <div class="mc-title">Yer Veriyorsun 🌿</div>
+        <div class="mc-sub">Konumun otomatik alındı. Yakındakiler haritada seni görecek.</div>
+        <div class="mc-info"><strong>Konum:</strong> GPS ile alındı (%95 doğruluk)<br><strong>Araç:</strong> <span id="m-car-info">—</span><br><strong>Görünürlük:</strong> Yerine oturulunca otomatik kapanır</div>
+        <button class="mc-ok" onclick="doYerVer()">Çıkıyorum, Yeri Paylaş</button>
+        <button class="mc-cancel" onclick="closeModal('m-yerver')">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Gidiyorum -->
+  <div class="mback" id="m-gidiyorum" onclick="if(event.target===this)closeModal('m-gidiyorum')">
+    <div class="mpanel">
+      <div class="mconfirm">
+        <div class="mhandle"></div>
+        <div class="mc-title">Yola Çıkıyorsun 🚗</div>
+        <div class="mc-sub">Yer veren kişiye "Gidiyorum" sinyali gönderilecek.</div>
+        <div class="mc-info"><strong>Beyaz Megane · A. Kaya</strong><br>~80m · İstiklal Cad. girişi<br>Sinyal gönderildikten sonra 5 dakikan var.</div>
+        <button class="mc-ok" onclick="doGidiyorum()">Yoldayım, 2 Dakikaya Oradayım</button>
+        <button class="mc-cancel" onclick="closeModal('m-gidiyorum')">İptal</button>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL: Credit Card -->
+  <div class="mback" id="m-card" onclick="if(event.target===this)closeModal('m-card')">
+    <div class="mpanel">
+      <div class="mhandle" style="margin:16px auto 0"></div>
+      <div class="card-form">
+        <div class="cf-title">Kredi / Banka Kartı</div>
+        <div class="cf-sub">Ödeme bilgilerin güvenli şekilde şifrelenir.</div>
+
+        <div class="cf-field">
+          <div class="cf-label">Kart Numarası</div>
+          <input class="cf-input" type="text" inputmode="numeric" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)">
+        </div>
+
+        <div class="cf-field">
+          <div class="cf-label">Kart Üzerindeki İsim</div>
+          <input class="cf-input" type="text" placeholder="AD SOYAD">
+        </div>
+
+        <div class="cf-row">
+          <div class="cf-field">
+            <div class="cf-label">Son Kullanma</div>
+            <input class="cf-input" type="text" inputmode="numeric" placeholder="AA / YY" maxlength="7" oninput="fmtExpiry(this)">
+          </div>
+          <div class="cf-field">
+            <div class="cf-label">CVV</div>
+            <input class="cf-input" type="text" inputmode="numeric" placeholder="•••" maxlength="4">
+          </div>
+        </div>
+
+        <div class="cf-secure">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="2" y="5" width="8" height="6" rx="1.5" stroke="#8FA490" stroke-width="1.2"/><path d="M4 5V3.5a2 2 0 014 0V5" stroke="#8FA490" stroke-width="1.2" stroke-linecap="round"/></svg>
+          256-bit SSL şifreleme · Kart bilgilerin saklanmaz
+        </div>
+
+        <!-- Accepted cards -->
+        <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
+          <div style="background:#1A1F71;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 6px;letter-spacing:.03em">VISA</div>
+          <div style="background:#EB001B;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 5px;letter-spacing:.03em">MC</div>
+          <div style="background:#2E77BC;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 5px;letter-spacing:.03em">AMEX</div>
+          <div style="background:#003087;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 5px;letter-spacing:.03em">Troy</div>
+          <span style="font-size:10px;color:var(--soft);margin-left:2px">ve diğerleri</span>
+        </div>
+
+        <button class="cf-ok" id="card-pay-btn" onclick="doCardPay()">Ödemeyi Tamamla</button>
+        <button class="mc-cancel" onclick="closeModal('m-card')">İptal</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const POPULAR=['Renault','Volkswagen','Toyota','Ford','Fiat','Hyundai','BMW','Mercedes-Benz','Opel','Dacia','Kia','TOGG'];
+const BRANDS={
+  'Renault':['Clio','Megane','Fluence','Symbol','Kangoo','Captur','Kadjar','Talisman','Zoe','Duster'],
+  'Volkswagen':['Golf','Passat','Polo','Tiguan','T-Roc','T-Cross','ID.4','Arteon','Caddy','Touareg'],
+  'Toyota':['Corolla','Yaris','RAV4','C-HR','Camry','Land Cruiser','Hilux','Auris','Prius','Avensis'],
+  'Ford':['Focus','Fiesta','Mondeo','Kuga','Puma','Explorer','Ranger','Transit','EcoSport','Mustang'],
+  'Fiat':['Egea','500','Tipo','Doblo','Ducato','Punto','Linea','500X','Bravo','Tempra'],
+  'Hyundai':['i20','i30','Tucson','Santa Fe','Ioniq','Kona','Elantra','Accent','Sonata','Creta'],
+  'BMW':['1 Serisi','2 Serisi','3 Serisi','4 Serisi','5 Serisi','7 Serisi','X1','X3','X5','X6'],
+  'Mercedes-Benz':['A Serisi','B Serisi','C Serisi','E Serisi','S Serisi','GLA','GLC','GLE','CLA','Vito'],
+  'Audi':['A1','A3','A4','A5','A6','A8','Q2','Q3','Q5','Q7'],
+  'Honda':['Civic','Jazz','HR-V','CR-V','Accord','City','Fit'],
+  'Nissan':['Micra','Juke','Qashqai','X-Trail','Note','Leaf','Navara','Patrol'],
+  'Kia':['Picanto','Rio','Ceed','Sportage','Sorento','Stonic','Niro','EV6'],
+  'Peugeot':['208','308','508','2008','3008','5008','Partner','Rifter'],
+  'Opel':['Corsa','Astra','Insignia','Crossland','Grandland','Mokka','Zafira'],
+  'Seat':['Ibiza','Leon','Ateca','Arona','Tarraco','Toledo'],
+  'Skoda':['Fabia','Octavia','Superb','Kodiaq','Karoq','Scala','Kamiq'],
+  'Dacia':['Sandero','Logan','Duster','Lodgy','Spring','Jogger'],
+  'Chevrolet':['Aveo','Cruze','Malibu','Spark','Trax','Captiva'],
+  'Subaru':['Impreza','Forester','Outback','XV','Legacy','BRZ'],
+  'Volvo':['S60','S90','V40','V60','V90','XC40','XC60','XC90'],
+  'Mazda':['Mazda2','Mazda3','Mazda6','CX-3','CX-5','CX-30','MX-5'],
+  'Suzuki':['Swift','Vitara','S-Cross','Ignis','Jimny','Baleno'],
+  'Mitsubishi':['Outlander','Eclipse Cross','ASX','L200','Pajero'],
+  'Porsche':['911','Cayenne','Macan','Panamera','Taycan'],
+  'Land Rover':['Defender','Discovery','Range Rover','Evoque','Velar'],
+  'Jeep':['Renegade','Compass','Cherokee','Grand Cherokee','Wrangler'],
+  'Tesla':['Model 3','Model Y','Model S','Model X','Cybertruck'],
+  'Alfa Romeo':['Giulia','Stelvio','Giulietta','MiTo','Tonale'],
+  'Citroen':['C1','C3','C4','C5','C3 Aircross','C5 Aircross'],
+  'TOGG':['T10X','T10F']
+};
+const COLORS=[
+  {n:'Beyaz',h:'#FFFFFF',b:'#CCCCCC'},{n:'Siyah',h:'#1A1A1A',b:'#1A1A1A'},
+  {n:'Gri',h:'#8A8A8A'},{n:'Gümüş',h:'#D0D0D0',b:'#A0A0A0'},
+  {n:'Kırmızı',h:'#D63030'},{n:'Lacivert',h:'#1E3A6E'},
+  {n:'Mavi',h:'#2F6DC4'},{n:'Açık Mavi',h:'#64B5F6',b:'#2196F3'},
+  {n:'Yeşil',h:'#2E7D32'},{n:'Bej',h:'#D4B896',b:'#B8906A'},
+  {n:'Kahverengi',h:'#6D4C41'},{n:'Turuncu',h:'#E65100'},
+  {n:'Sarı',h:'#F9A825'},{n:'Mor',h:'#6A1B9A'},
+  {n:'Bordo',h:'#7B1E1E'},{n:'Bronz',h:'#B5651D'},
+  {n:'Altın',h:'#CFB53B'},{n:'Şampanya',h:'#F0E0B0',b:'#C8A87A'},
+  {n:'Koyu Yeşil',h:'#1B5E20'}
+];
+const COUNTRIES=[
+  {f:'🇹🇷',n:'Türkiye',c:'+90',cur:'TRY',sym:'₺',loc:'tr-TR'},
+  {f:'🇩🇪',n:'Almanya',c:'+49',cur:'EUR',sym:'€',loc:'de-DE'},
+  {f:'🇬🇧',n:'İngiltere',c:'+44',cur:'GBP',sym:'£',loc:'en-GB'},
+  {f:'🇫🇷',n:'Fransa',c:'+33',cur:'EUR',sym:'€',loc:'fr-FR'},
+  {f:'🇳🇱',n:'Hollanda',c:'+31',cur:'EUR',sym:'€',loc:'nl-NL'},
+  {f:'🇧🇪',n:'Belçika',c:'+32',cur:'EUR',sym:'€',loc:'fr-BE'},
+  {f:'🇦🇹',n:'Avusturya',c:'+43',cur:'EUR',sym:'€',loc:'de-AT'},
+  {f:'🇨🇭',n:'İsviçre',c:'+41',cur:'CHF',sym:'Fr',loc:'de-CH'},
+  {f:'🇸🇪',n:'İsveç',c:'+46',cur:'SEK',sym:'kr',loc:'sv-SE'},
+  {f:'🇳🇴',n:'Norveç',c:'+47',cur:'NOK',sym:'kr',loc:'nb-NO'},
+  {f:'🇩🇰',n:'Danimarka',c:'+45',cur:'DKK',sym:'kr',loc:'da-DK'},
+  {f:'🇫🇮',n:'Finlandiya',c:'+358',cur:'EUR',sym:'€',loc:'fi-FI'},
+  {f:'🇮🇹',n:'İtalya',c:'+39',cur:'EUR',sym:'€',loc:'it-IT'},
+  {f:'🇪🇸',n:'İspanya',c:'+34',cur:'EUR',sym:'€',loc:'es-ES'},
+  {f:'🇵🇹',n:'Portekiz',c:'+351',cur:'EUR',sym:'€',loc:'pt-PT'},
+  {f:'🇬🇷',n:'Yunanistan',c:'+30',cur:'EUR',sym:'€',loc:'el-GR'},
+  {f:'🇵🇱',n:'Polonya',c:'+48',cur:'PLN',sym:'zł',loc:'pl-PL'},
+  {f:'🇷🇴',n:'Romanya',c:'+40',cur:'RON',sym:'lei',loc:'ro-RO'},
+  {f:'🇧🇬',n:'Bulgaristan',c:'+359',cur:'BGN',sym:'лв',loc:'bg-BG'},
+  {f:'🇷🇺',n:'Rusya',c:'+7',cur:'RUB',sym:'₽',loc:'ru-RU'},
+  {f:'🇺🇦',n:'Ukrayna',c:'+380',cur:'UAH',sym:'₴',loc:'uk-UA'},
+  {f:'🇦🇿',n:'Azerbaycan',c:'+994',cur:'AZN',sym:'₼',loc:'az-AZ'},
+  {f:'🇬🇪',n:'Gürcistan',c:'+995',cur:'GEL',sym:'₾',loc:'ka-GE'},
+  {f:'🇸🇦',n:'Suudi Arabistan',c:'+966',cur:'SAR',sym:'﷼',loc:'ar-SA'},
+  {f:'🇦🇪',n:'BAE',c:'+971',cur:'AED',sym:'د.إ',loc:'ar-AE'},
+  {f:'🇶🇦',n:'Katar',c:'+974',cur:'QAR',sym:'﷼',loc:'ar-QA'},
+  {f:'🇺🇸',n:'ABD',c:'+1',cur:'USD',sym:'$',loc:'en-US'},
+  {f:'🇨🇦',n:'Kanada',c:'+1',cur:'CAD',sym:'C$',loc:'en-CA'},
+  {f:'🇦🇺',n:'Avustralya',c:'+61',cur:'AUD',sym:'A$',loc:'en-AU'},
+  {f:'🇯🇵',n:'Japonya',c:'+81',cur:'JPY',sym:'¥',loc:'ja-JP'},
+  {f:'🇰🇷',n:'Güney Kore',c:'+82',cur:'KRW',sym:'₩',loc:'ko-KR'},
+  {f:'🇨🇳',n:'Çin',c:'+86',cur:'CNY',sym:'¥',loc:'zh-CN'},
+  {f:'🇮🇳',n:'Hindistan',c:'+91',cur:'INR',sym:'₹',loc:'hi-IN'},
+  {f:'🇵🇰',n:'Pakistan',c:'+92',cur:'PKR',sym:'₨',loc:'ur-PK'},
+  {f:'🇧🇷',n:'Brezilya',c:'+55',cur:'BRL',sym:'R$',loc:'pt-BR'},
+  {f:'🇲🇽',n:'Meksika',c:'+52',cur:'MXN',sym:'$',loc:'es-MX'},
+  {f:'🇿🇦',n:'Güney Afrika',c:'+27',cur:'ZAR',sym:'R',loc:'en-ZA'},
+  {f:'🇳🇬',n:'Nijerya',c:'+234',cur:'NGN',sym:'₦',loc:'en-NG'},
+  {f:'🇪🇬',n:'Mısır',c:'+20',cur:'EGP',sym:'E£',loc:'ar-EG'},
+  {f:'🇮🇶',n:'Irak',c:'+964',cur:'IQD',sym:'ع.د',loc:'ar-IQ'}
+];
+const EUR_RATES={EUR:1,TRY:36.5,GBP:0.85,CHF:0.96,SEK:11.4,NOK:11.8,DKK:7.46,PLN:4.27,RON:4.97,BGN:1.96,RUB:97,UAH:44.5,AZN:1.83,GEL:2.93,SAR:4.06,AED:3.97,QAR:3.93,USD:1.08,CAD:1.47,AUD:1.65,JPY:162,KRW:1440,CNY:7.8,INR:90,PKR:303,BRL:5.6,MXN:20.5,ZAR:20.1,NGN:1700,EGP:33,IQD:1410};
+const EUR_STEPS=[5,10,20,50,100];
+
+let selBrand='',selModel='',selColor='';
+let selCur={cur:'TRY',sym:'₺',loc:'tr-TR'};
+let selEur=5,liveRates=null,toastTmr=null,userData={};
+
+// clock
+(function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();setTimeout(tick,30000);})();
+
+// modals
+function openModal(id){
+  document.getElementById(id).classList.add('on');
+  if(id==='m-country') renderCountry(COUNTRIES);
+  if(id==='m-brand')   renderBrandList(Object.keys(BRANDS));
+  if(id==='m-color')   renderColorList();
+  if(id==='m-yerver')  document.getElementById('m-car-info').textContent=[selColor,selBrand,selModel].filter(Boolean).join(' ')||'—';
+  if(id==='m-card'){
+    const btn=document.getElementById('card-pay-btn');
+    if(btn) btn.textContent='Ödemeyi Tamamla — '+fmtAmt(selEur);
+  }
+}
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+
+// country
+function renderCountry(list){
+  document.getElementById('country-list').innerHTML=list.map(c=>`<div class="mrow" onclick="pickCountry('${c.f}','${c.c}','${c.cur}','${c.sym}','${c.loc}')"><span style="font-size:20px;line-height:1">${c.f}</span><span class="mrow-main">${c.n}</span><span class="mrow-sub">${c.c}</span></div>`).join('');
+}
+function filterCountry(q){const f=q.toLowerCase();renderCountry(f?COUNTRIES.filter(c=>c.n.toLowerCase().includes(f)||c.c.includes(f)):COUNTRIES);}
+function pickCountry(flag,code,cur,sym,loc){
+  document.getElementById('ctry-flag').textContent=flag;
+  document.getElementById('ctry-code').textContent=code;
+  selCur={cur,sym,loc};closeModal('m-country');renderDonate();
+}
+
+// brand
+function buildBrandGrid(){
+  document.getElementById('brand-grid').innerHTML=POPULAR.map(b=>`<button class="gbtn" id="bg-${b.replace(/\W/g,'_')}" onclick="pickBrand('${b}')">${b}</button>`).join('');
+}
+function renderBrandList(list){
+  document.getElementById('brand-list').innerHTML=list.map(b=>`<div class="mrow" onclick="pickBrand('${b}')"><span class="mrow-main">${b}</span><span class="mrow-sub">${BRANDS[b].length} model ›</span></div>`).join('');
+}
+function filterBrand(q){const f=q.toLowerCase();renderBrandList(f?Object.keys(BRANDS).filter(b=>b.toLowerCase().includes(f)):Object.keys(BRANDS));}
+function pickBrand(brand){
+  selBrand=brand;selModel='';
+  document.querySelectorAll('.gbtn').forEach(b=>b.classList.remove('sg'));
+  const el=document.getElementById('bg-'+brand.replace(/\W/g,'_'));
+  if(el)el.classList.add('sg');
+  document.getElementById('model-brand-lbl').textContent=brand;
+  document.getElementById('model-vbox').style.display='block';
+  document.getElementById('model-grid').innerHTML=(BRANDS[brand]||[]).map(m=>`<button class="gbtn" id="mg-${m.replace(/\W/g,'_')}" onclick="pickModel(this,'${m}')">${m}</button>`).join('');
+  closeModal('m-brand');
+}
+function pickModel(el,model){
+  selModel=model;
+  document.querySelectorAll('#model-grid .gbtn').forEach(b=>b.classList.remove('sb'));
+  el.classList.add('sb');
+}
+
+// color
+function renderColorList(){
+  document.getElementById('color-list').innerHTML=COLORS.map(c=>`<div class="mrow" onclick="pickColor('${c.n}','${c.h}','${c.b||c.h}')"><div style="width:22px;height:22px;border-radius:50%;background:${c.h};border:2px solid ${c.b||c.h};flex-shrink:0"></div><span class="mrow-main">${c.n}</span>${selColor===c.n?'<span style="color:var(--sage)">✓</span>':''}</div>`).join('');
+}
+function pickColor(name,hex,border){
+  selColor=name;
+  document.getElementById('color-dot').style.cssText=`background:${hex};border-color:${border};width:18px;height:18px;border-radius:50%;flex-shrink:0`;
+  document.getElementById('color-name').textContent=name;
+  document.getElementById('color-name').style.color='var(--dark)';
+  closeModal('m-color');
+}
+
+// donate
+function fmtAmt(eur){
+  const rate=liveRates?.[selCur.cur]||EUR_RATES[selCur.cur]||1;
+  const val=eur*rate,dec=val>=100?0:val>=10?1:2;
+  try{return new Intl.NumberFormat(selCur.loc,{style:'currency',currency:selCur.cur,maximumFractionDigits:dec}).format(val);}
+  catch(e){return selCur.sym+val.toFixed(dec);}
+}
+function renderDonate(){
+  const isEur=selCur.cur==='EUR';
+  document.getElementById('d-amts').innerHTML=EUR_STEPS.map(e=>`<button class="amt${e===selEur?' on':''}" onclick="pickAmt(this,${e})">${isEur?`€${e}`:fmtAmt(e)}</button>`).join('');
+  const re=document.getElementById('d-rate');
+  if(!isEur){const rate=liveRates?.[selCur.cur]||EUR_RATES[selCur.cur]||1;re.textContent=`€${selEur} ≈ ${fmtAmt(selEur)} · ${liveRates?'Canlı':'Yaklaşık'} kur · 1€ = ${Number(rate.toFixed(2)).toLocaleString()} ${selCur.cur}`;}
+  else re.textContent='';
+}
+function pickAmt(el,eur){selEur=eur;renderDonate();}
+async function fetchRates(){try{const r=await fetch('https://api.exchangerate-api.com/v4/latest/EUR');if(r.ok){liveRates=(await r.json()).rates;renderDonate();}}catch(e){}}
+
+// login
+function doLogin(){
+  const ph=document.getElementById('phone-inp').value.trim();
+  const br=selBrand||'Araç',mo=selModel||'',cl=selColor||'';
+  userData={phone:ph,brand:br,model:mo,color:cl};
+  document.getElementById('p-avatar').textContent=br[0].toUpperCase();
+  document.getElementById('p-name').textContent=[cl,br,mo].filter(Boolean).join(' ');
+  document.getElementById('s-onboard').classList.remove('on');
+  document.getElementById('s-map').classList.add('on');
+  document.getElementById('nav').classList.add('on');
+  showToast('Hoş geldin! '+[cl,br,mo].filter(Boolean).join(' ')+' olarak kayıtlandın.');
+  setTimeout(initMap, 50); // ekran geçişinden sonra haritayı başlat
+}
+
+// screens
+function goScreen(id){
+  ['map','profile'].forEach(s=>{
+    document.getElementById('s-'+s).classList.toggle('on',s===id);
+    const nl=document.getElementById('nl-'+s);
+    if(nl)nl.classList.toggle('on',s===id);
+  });
+}
+
+// map actions
+let map, userMarker;
+
+function initMap(){
+  if(map) return;
+  map = L.map('leaflet-map', {
+    zoomControl: false,
+    attributionControl: true
+  }).setView([41.0082, 28.9784], 14); // İstanbul
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  // Özel yeşil marker ikonu
+  const greenIcon = L.divIcon({
+    className: '',
+    html: `<div style="
+      background:white;border-radius:12px;padding:5px 10px;
+      font-size:10px;font-weight:500;color:#2C3A2E;
+      white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15);
+      border:1.5px solid rgba(123,174,138,.6);
+      display:flex;flex-direction:column;align-items:center;gap:2px;
+    ">
+      <span id="demo-pin-lbl">Beyaz Megane</span>
+      <div style="width:2px;height:5px;background:#7BAE8A;margin:0 auto"></div>
+      <div style="width:9px;height:9px;border-radius:50%;background:#7BAE8A;border:2px solid white"></div>
+    </div>`,
+    iconAnchor: [50, 40]
+  });
+
+  // Demo pin — gerçek uygulamada sunucudan gelir
+  L.marker([41.0120, 28.9740], {icon: greenIcon})
+    .bindPopup('<b>Beyaz Megane</b><br>A. Kaya · ~80m<br><button onclick="openModal(\'m-gidiyorum\')" style="margin-top:6px;background:#7AACCB;color:white;border:none;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12px">Gidiyorum</button>')
+    .addTo(map);
+
+  setTimeout(()=>map.invalidateSize(), 100);
+}
+
+function doYerVer(){
+  closeModal('m-yerver');
+  showToast('📍 Konum alınıyor...', 2000);
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const {latitude: lat, longitude: lng} = pos.coords;
+      const lbl = [userData.color, userData.model].filter(Boolean).join(' ') || 'Araç';
+
+      // Önceki marker varsa kaldır
+      if(userMarker) map.removeLayer(userMarker);
+
+      const myIcon = L.divIcon({
+        className: '',
+        html: `<div style="
+          background:#EAF3EE;border-radius:12px;padding:5px 10px;
+          font-size:10px;font-weight:500;color:#2C3A2E;
+          white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.15);
+          border:1.5px solid #7BAE8A;
+          display:flex;flex-direction:column;align-items:center;gap:2px;
+        ">
+          <span>${lbl}</span>
+          <div style="width:2px;height:5px;background:#7BAE8A;margin:0 auto"></div>
+          <div style="width:9px;height:9px;border-radius:50%;background:#7BAE8A;border:2px solid white"></div>
+        </div>`,
+        iconAnchor: [40, 40]
+      });
+
+      userMarker = L.marker([lat, lng], {icon: myIcon}).addTo(map);
+      map.flyTo([lat, lng], 16, {animate: true, duration: 1.2});
+      document.getElementById('live-cnt').textContent = '3 boş yer';
+      showToast('📍 Konumun paylaşıldı!', 4000);
+      setTimeout(()=>showToast('✓ Birisi yola çıktı, 2dk içinde gelecek!', 4000), 7000);
+    },
+    err => {
+      // Konum izni reddedildi ya da kullanılamıyor
+      showToast('⚠️ Konum izni gerekli. Lütfen tarayıcı ayarlarından izin ver.', 4000);
+      document.getElementById('live-cnt').textContent = '3 boş yer';
+    },
+    {enableHighAccuracy: true, timeout: 8000}
+  );
+}
+
+function doGidiyorum(){
+  closeModal('m-gidiyorum');
+  showToast('✓ "Yoldayım" sinyali gönderildi!',4000);
+  setTimeout(()=>{
+    document.getElementById('live-cnt').textContent='1 boş yer';
+    setTimeout(()=>showSov('Yerine oturdun!','Teşekkür kartı göndermek ister misin?',true),4000);
+  },3000);
+}
+
+// toast
+function showToast(msg,dur=3000){
+  clearTimeout(toastTmr);
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.remove('hide');
+  toastTmr=setTimeout(()=>t.classList.add('hide'),dur);
+}
+
+// success overlay
+function showSov(title,sub,withThank){
+  const ov=document.getElementById('sov');
+  document.getElementById('sov-title').textContent=title;
+  document.getElementById('sov-sub').textContent=sub;
+  ov.classList.add('on');
+  setTimeout(()=>{
+    ov.classList.remove('on');
+    if(withThank){
+      const list=document.getElementById('p-cards');
+      const d=document.createElement('div');d.className='tcard';
+      d.innerHTML='<div class="tico s">🌿</div><div><div class="tmsg">"Tam zamanında, teşekkürler!"</div><div class="tfrom">Yeni · az önce</div></div>';
+      list.prepend(d);
+      const n=document.getElementById('p-thanks');
+      n.textContent=parseInt(n.textContent)+1;
+      showToast('Teşekkür kartı profil sayfanda!',4000);
+    }
+  },withThank?3000:2500);
+}
+
+// payment
+function doPay(method){
+  const labels={apple:'Apple Pay',google:'Google Pay',paypal:'PayPal'};
+  showSov('Teşekkürler! ☕',''+labels[method]+' ile ödemen alındı. Desteğin için çok teşekkürler!');
+}
+function doCardPay(){
+  closeModal('m-card');
+  showSov('Teşekkürler! ☕','Kart ödemin alındı. Desteğin sunucuları ayakta tutuyor!');
+}
+function fmtCard(el){
+  let v=el.value.replace(/\D/g,'').slice(0,16);
+  el.value=v.replace(/(.{4})/g,'$1 ').trim();
+  const btn=document.getElementById('card-pay-btn');
+  if(btn) btn.textContent='Ödemeyi Tamamla — '+fmtAmt(selEur);
+}
+function fmtExpiry(el){
+  let v=el.value.replace(/\D/g,'').slice(0,4);
+  if(v.length>=3) v=v.slice(0,2)+' / '+v.slice(2);
+  el.value=v;
+}
+
+// init
+buildBrandGrid();
+renderDonate();
+fetchRates();
+</script>
+</body>
+</html>
