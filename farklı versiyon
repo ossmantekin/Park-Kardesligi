@@ -1,0 +1,602 @@
+diff --git a/index.html b/index.html
+index 15b63e65edaa4031e9272edc1abbf48717af66e7..9779d0e598f6ca78d609481ac011d3f806a17f06 100644
+--- a/index.html
++++ b/index.html
+@@ -1,33 +1,33 @@
+ <!DOCTYPE html>
+ <html lang="tr">
+ <head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+ <meta name="theme-color" content="#7BAE8A">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+-<title>Park Kardeşliği</title>
++<title>Park Kardeşliği · Sosyal Fayda</title>
+ <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Fraunces:wght@300;400&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
+ <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+ <script src="https://js.stripe.com/v3/"></script>
+ <style>
+ *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:#dde8dc}
+ :root{
+   --sage:#7BAE8A;--sage-l:#B8D4BE;--sage-p:#EAF3EE;
+   --sky:#7AACCB;--sky-l:#B5D4E8;--sky-p:#E8F3F9;
+   --cream:#F7F4EF;--sand:#EDE8E0;
+   --dark:#2C3A2E;--mid:#5A6E5C;--soft:#8FA490;
+   --white:#fff;--r:16px;--rs:12px;
+ }
+ #app{position:relative;width:100%;max-width:430px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--cream);overflow:hidden}
+ .sbar{background:var(--white);padding:12px 20px 8px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:1}
+ .sbar-time{font-size:13px;font-weight:500;color:var(--dark)}
+ .sbar-dots{display:flex;gap:5px}
+ .sdot{width:6px;height:6px;border-radius:50%}
+ .screen{flex:1;display:none;flex-direction:column;min-height:0}
+ .screen.on{display:flex}
+ 
+ /* ONBOARD */
+ #s-onboard{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:center;padding:24px 22px 48px;text-align:center;background:linear-gradient(160deg,#EAF3EE,#E8F3F9 60%,#EDF0EA)}
+ .logo-box{width:68px;height:68px;background:var(--white);border-radius:20px;border:1.5px solid rgba(123,174,138,.25);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+@@ -155,202 +155,195 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
+ </style>
+ </head>
+ <body>
+ <div id="app">
+ 
+   <div class="sbar">
+     <span class="sbar-time" id="clock">9:41</span>
+     <div class="sbar-dots">
+       <div class="sdot" style="background:var(--sage)"></div>
+       <div class="sdot" style="background:var(--sky)"></div>
+       <div class="sdot" style="background:var(--sand)"></div>
+     </div>
+   </div>
+ 
+   <!-- ONBOARDING -->
+   <div class="screen on" id="s-onboard">
+     <div class="logo-box">
+       <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+         <circle cx="18" cy="18" r="13" stroke="#7BAE8A" stroke-width="1.5"/>
+         <path d="M11 22C11 16 25 16 25 22" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+         <circle cx="18" cy="13" r="2.6" fill="#7AACCB" opacity=".8"/>
+         <path d="M14.5 28L18 24.5L21.5 28" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+       </svg>
+     </div>
+     <div class="app-name">Park Kardeşliği</div>
+-    <div class="app-sub">Şehirde yardımlaşmanın en sade hali. Ücretsiz, reklamlı, karşılıksız.</div>
++    <div class="app-sub">Şehirde yardımlaşmanın en sade hali. Ücretsiz, reklamsız, tamamen gönüllü.</div>
+ 
+     <div class="ibox">
+       <button onclick="openModal('m-country')" style="display:flex;align-items:center;gap:5px;background:none;border:none;cursor:pointer;padding:0;flex-shrink:0;font-family:'DM Sans',sans-serif">
+         <span id="ctry-flag" style="font-size:19px;line-height:1">🇹🇷</span>
+         <span id="ctry-code" class="ipre">+90</span>
+         <svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M1 1l3 3 3-3" stroke="#8FA490" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+       </button>
+       <div class="isep"></div>
+       <input type="tel" id="phone-inp" placeholder="Telefon numarası">
+     </div>
+ 
+     <div class="vbox">
+       <div class="vlbl">Araç Markası</div>
+       <div class="g3" id="brand-grid"></div>
+       <button class="more-btn" onclick="openModal('m-brand')">+ Tüm markalar</button>
+     </div>
+ 
+     <div class="vbox" id="model-vbox" style="display:none">
+       <div class="vlbl">Model — <span id="model-brand-lbl" style="color:var(--sage)"></span></div>
+       <div class="g3" id="model-grid"></div>
+     </div>
+ 
+     <div class="color-row" onclick="openModal('m-color')">
+       <div>
+         <div class="vlbl" style="margin-bottom:5px">Araç Rengi</div>
+         <div style="display:flex;align-items:center;gap:7px">
+           <div class="cdot" id="color-dot" style="background:var(--sand)"></div>
+           <span class="cname" id="color-name">Renk seç...</span>
+         </div>
+       </div>
+       <svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M1 1l3 3 3-3" stroke="#8FA490" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     </div>
+ 
+-    <button class="btn-go" onclick="doLogin()">OTP Gönder &amp; Başla</button>
+-    <div class="hint-txt">Şifre yok · Sadece telefon · 30 saniyede hazır</div>
++    <button class="btn-go" onclick="sendOtp()">OTP Gönder</button>
++    <div class="hint-txt">Şifre yok · OTP ile giriş · Sadece telefon ve araç bilgisi</div>
+   </div>
+ 
+   <!-- MAP -->
+   <div class="screen" id="s-map">
+     <div id="map-area">
+       <div id="leaflet-map" style="position:absolute;inset:0;z-index:1"></div>
+       <div class="map-top">
+         <div class="map-logo">Park Kardeşliği</div>
+-        <div class="live-pill"><div class="ldot"></div><span id="live-cnt">2 boş yer</span></div>
++        <div class="live-pill"><div class="ldot"></div><span id="live-cnt">2 mavi pin aktif</span></div>
+       </div>
+       <button id="locate-btn" onclick="goToMyLocation()" title="Konumuma git" style="position:absolute;bottom:16px;right:14px;z-index:10;width:42px;height:42px;border-radius:50%;background:white;border:none;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;transition:transform .15s">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+           <circle cx="12" cy="12" r="3.5" fill="#7BAE8A"/>
+           <circle cx="12" cy="12" r="7" stroke="#7BAE8A" stroke-width="1.5" fill="none"/>
+           <line x1="12" y1="2" x2="12" y2="5" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round"/>
+           <line x1="12" y1="19" x2="12" y2="22" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round"/>
+           <line x1="2" y1="12" x2="5" y2="12" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round"/>
+           <line x1="19" y1="12" x2="22" y2="12" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round"/>
+         </svg>
+       </button>
+       <div class="toast hide" id="toast"><div class="tdot"></div><span id="toast-msg"></span></div>
+       <div class="sov" id="sov">
+         <div class="scirc">
+           <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M6 16l7 7L26 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+         </div>
+         <div id="sov-title" style="font-family:'Fraunces',serif;font-weight:300;font-size:20px;color:var(--dark);margin-bottom:5px">Tamam!</div>
+-        <div id="sov-sub" style="font-size:12px;color:var(--soft);text-align:center;max-width:200px;line-height:1.6"></div>
++        <div id="sov-sub" style="font-size:12px;color:var(--soft);text-align:center;max-width:220px;line-height:1.6"></div>
++        <button id="thanks-btn" class="mc-ok" style="display:none;max-width:220px" onclick="sendThanksCard()">Teşekkür Et</button>
+       </div>
+     </div>
+     <div class="bsheet">
+       <div class="dh"></div>
+       <div class="act-grid">
+         <button class="act-btn ag" onclick="openModal('m-yerver')">
+           <div class="aico g">
+             <svg width="17" height="17" viewBox="0 0 18 18" fill="none"><path d="M9 2v10M9 2L6 5M9 2l3 3" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14h12" stroke="#7BAE8A" stroke-width="1.5" stroke-linecap="round"/></svg>
+           </div>
+-          <span class="atitle">Yer Ver</span>
+-          <span class="asub">Çıkıyorum, yerim serbest</span>
++          <span class="atitle">Çıkıyorum</span>
++          <span class="asub">Mavi pin bırak, yerini paylaş</span>
+         </button>
+         <button class="act-btn ab" onclick="showToast('Yakındaki boş yerler haritada gösteriliyor.')">
+           <div class="aico b">
+             <svg width="17" height="17" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="#7AACCB" stroke-width="1.5"/><circle cx="9" cy="9" r="2" fill="#7AACCB"/><path d="M9 1v2M9 15v2M1 9h2M15 9h2" stroke="#7AACCB" stroke-width="1.5" stroke-linecap="round"/></svg>
+           </div>
+           <span class="atitle">Yer Bul</span>
+-          <span class="asub">Yakındaki boş yerleri gör</span>
++          <span class="asub">Mavi pinlere dokun, sinyal gönder</span>
+         </button>
+       </div>
+       <div class="nearby">
+         <div style="display:flex;align-items:center;gap:8px">
+           <div class="ndot"></div>
+           <div>
+             <div class="ncar">Beyaz Megane · A. Kaya</div>
+             <div class="ndist">~80m · İstiklal Cad.</div>
+           </div>
+         </div>
+         <button class="gobtn" onclick="openModal('m-gidiyorum')">Gidiyorum</button>
+       </div>
+     </div>
+   </div>
+ 
+   <!-- PROFILE -->
+   <div class="screen" id="s-profile">
+     <div class="ph">
+       <div class="avatar" id="p-avatar">A</div>
+       <div>
+         <div class="pname" id="p-name">Kullanıcı</div>
+         <div class="pjoin">Park Kardeşliği üyesi</div>
+       </div>
+     </div>
+     <div class="stats">
+       <div class="stat"><div class="sn">47</div><div class="sl">Yer Verdi</div></div>
+       <div class="stat"><div class="sn">12</div><div class="sl">Yer Buldu</div></div>
+       <div class="stat"><div class="sn" id="p-thanks" style="color:var(--sage)">38</div><div class="sl">Teşekkür</div></div>
+     </div>
+     <div class="sec-lbl">Gelen Teşekkür Kartları</div>
+     <div class="cards" id="p-cards">
+       <div class="tcard"><div class="tico s">🌿</div><div><div class="tmsg">"Çok işime yaradı, teşekkürler!"</div><div class="tfrom">Merve T. · Kadıköy · bugün</div></div></div>
+       <div class="tcard"><div class="tico k">✦</div><div><div class="tmsg">"Tam zamanında! Süper uygulama."</div><div class="tfrom">Burak S. · Beşiktaş · dün</div></div></div>
+       <div class="tcard"><div class="tico d">☕</div><div><div class="tmsg">"Harika bir yardımlaşma!"</div><div class="tfrom">Zeynep A. · Şişli · 3 gün önce</div></div></div>
+     </div>
+     <div class="dbox">
+-      <div class="dt">☕ Sunucu Masraflarına Destek</div>
+-      <div class="ds">Reklam yok, komisyon yok.<br>Sever misin bir kahve ısmarlarsın.</div>
++      <div class="dt">☕ Bize Bir Kahve Ismarla</div>
++      <div class="ds">Tamamen ücretsiz ve reklamsız kalmamız için<br>sunucu masraflarına küçük bir destek bırakabilirsin.</div>
+       <div class="amts" id="d-amts"></div>
+       <div class="rate-info" id="d-rate"></div>
+       <div class="pay-grid">
+         <button class="pay-method" onclick="doPay('apple')">
+           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+           Apple Pay
+         </button>
+         <button class="pay-method" onclick="doPay('google')">
+           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+           Google Pay
+         </button>
+-        <button class="pay-method pp" onclick="doPay('paypal')">
+-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M7.076 21.337H4.105a.641.641 0 0 1-.633-.74L5.963 3.88a.774.774 0 0 1 .765-.659h5.674c2.596 0 4.414.556 5.402 1.652.944 1.05 1.175 2.474.687 4.237-.02.073-.04.147-.062.222-.986 3.963-4.004 5.328-7.958 5.328H8.33a.952.952 0 0 0-.94.804l-.314 5.873z" fill="#009cde"/><path d="M19.054 8.213c-.02.073-.04.147-.062.222-.986 3.963-4.004 5.328-7.958 5.328H8.81a.952.952 0 0 0-.94.804l-.947 6.01a.641.641 0 0 1-.633.54H3.963l-.033.209a.53.53 0 0 0 .524.613h3.679a.774.774 0 0 0 .765-.659l.032-.163.614-3.895.04-.215a.774.774 0 0 1 .765-.659h.483c3.12 0 5.564-1.267 6.278-4.936.299-1.532.144-2.811-.656-3.71z" fill="#003087"/></svg>
+-          PayPal
+-        </button>
+         <button class="pay-method cc" onclick="openModal('m-card')">
+           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M1 6h14" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="8.5" width="3" height="1.5" rx=".5" fill="currentColor"/></svg>
+           Kredi Kartı
+         </button>
+       </div>
+     </div>
+   </div>
+ 
+   <!-- NAV -->
+   <div id="nav">
+     <div class="ni" onclick="goScreen('map')">
+       <svg width="21" height="21" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="7" stroke="#8FA490" stroke-width="1.4"/><circle cx="11" cy="11" r="2.2" fill="#8FA490"/><path d="M11 2v2M11 18v2M2 11h2M18 11h2" stroke="#8FA490" stroke-width="1.4" stroke-linecap="round"/></svg>
+       <span class="nl on" id="nl-map">Harita</span>
+     </div>
+-    <div class="ni" onclick="showToast('Yeni bildirim yok.')">
+-      <svg width="21" height="21" viewBox="0 0 22 22" fill="none"><rect x="4" y="7" width="14" height="10" rx="3" stroke="#8FA490" stroke-width="1.4"/><path d="M8 7V6a3 3 0 016 0v1" stroke="#8FA490" stroke-width="1.4" stroke-linecap="round"/></svg>
+-      <span class="nl">Bildirimler</span>
+-    </div>
+     <div class="ni" onclick="goScreen('profile')">
+       <svg width="21" height="21" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="9" r="3.5" stroke="#8FA490" stroke-width="1.4"/><path d="M4 19c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="#8FA490" stroke-width="1.4" stroke-linecap="round"/></svg>
+       <span class="nl" id="nl-profile">Profil</span>
+     </div>
+   </div>
+ 
+   <!-- MODAL: Country -->
+   <div class="mback" id="m-country" onclick="if(event.target===this)closeModal('m-country')">
+     <div class="mpanel">
+       <div class="mhead">
+         <div class="mhandle"></div>
+         <div class="mtitle">Ülke Seç</div>
+         <div class="msearch">
+           <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="#8FA490" stroke-width="1.3"/><path d="M9.5 9.5l2.5 2.5" stroke="#8FA490" stroke-width="1.3" stroke-linecap="round"/></svg>
+           <input type="text" placeholder="Ara... (Almanya, +49)" oninput="filterCountry(this.value)">
+         </div>
+       </div>
+       <div class="mlist" id="country-list"></div>
+     </div>
+   </div>
+ 
+   <!-- MODAL: Brand -->
+   <div class="mback" id="m-brand" onclick="if(event.target===this)closeModal('m-brand')">
+     <div class="mpanel">
+       <div class="mhead">
+@@ -359,54 +352,54 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
+         <div class="msearch">
+           <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="#8FA490" stroke-width="1.3"/><path d="M9.5 9.5l2.5 2.5" stroke="#8FA490" stroke-width="1.3" stroke-linecap="round"/></svg>
+           <input type="text" placeholder="Marka ara... (BMW, Toyota)" oninput="filterBrand(this.value)">
+         </div>
+       </div>
+       <div class="mlist" id="brand-list"></div>
+     </div>
+   </div>
+ 
+   <!-- MODAL: Color -->
+   <div class="mback" id="m-color" onclick="if(event.target===this)closeModal('m-color')">
+     <div class="mpanel">
+       <div class="mhead">
+         <div class="mhandle"></div>
+         <div class="mtitle">Araç Rengi</div>
+       </div>
+       <div class="mlist" id="color-list"></div>
+     </div>
+   </div>
+ 
+   <!-- MODAL: Yer Ver -->
+   <div class="mback" id="m-yerver" onclick="if(event.target===this)closeModal('m-yerver')">
+     <div class="mpanel">
+       <div class="mconfirm">
+         <div class="mhandle"></div>
+-        <div class="mc-title">Yer Veriyorsun 🌿</div>
++        <div class="mc-title">Çıkıyorum 🌿</div>
+         <div class="mc-sub">Konumun otomatik alındı. Yakındakiler haritada seni görecek.</div>
+-        <div class="mc-info"><strong>Konum:</strong> GPS ile alındı (%95 doğruluk)<br><strong>Araç:</strong> <span id="m-car-info">—</span><br><strong>Görünürlük:</strong> Yerine oturulunca otomatik kapanır</div>
+-        <button class="mc-ok" onclick="doYerVer()">Çıkıyorum, Yeri Paylaş</button>
++        <div class="mc-info"><strong>Konum:</strong> GPS ile alındı (yaklaşık %5 hata payı)<br><strong>Araç:</strong> <span id="m-car-info">—</span><br><strong>Görünürlük:</strong> Yerine oturulunca otomatik kapanır</div>
++        <button class="mc-ok" onclick="doYerVer()">Çıkıyorum, Mavi Pin Bırak</button>
+         <button class="mc-cancel" onclick="closeModal('m-yerver')">İptal</button>
+       </div>
+     </div>
+   </div>
+ 
+   <!-- MODAL: Gidiyorum -->
+   <div class="mback" id="m-gidiyorum" onclick="if(event.target===this)closeModal('m-gidiyorum')">
+     <div class="mpanel">
+       <div class="mconfirm">
+         <div class="mhandle"></div>
+         <div class="mc-title">Yola Çıkıyorsun 🚗</div>
+         <div class="mc-sub">Yer veren kişiye "Gidiyorum" sinyali gönderilecek.</div>
+         <div class="mc-info"><strong>Beyaz Megane · A. Kaya</strong><br>~80m · İstiklal Cad. girişi<br>Sinyal gönderildikten sonra 5 dakikan var.</div>
+         <button class="mc-ok" onclick="doGidiyorum()">Yoldayım, 2 Dakikaya Oradayım</button>
+         <button class="mc-cancel" onclick="closeModal('m-gidiyorum')">İptal</button>
+       </div>
+     </div>
+   </div>
+ 
+   <!-- MODAL: Kredi Kartı -->
+   <div class="mback" id="m-card" onclick="if(event.target===this)closeModal('m-card')">
+     <div class="mpanel">
+       <div class="mhandle" style="margin:16px auto 0"></div>
+       <div class="card-form">
+         <div class="cf-title">Kredi / Banka Kartı</div>
+@@ -502,56 +495,57 @@ const COUNTRIES=[
+   {f:'🇷🇴',n:'Romanya',c:'+40',cur:'RON',sym:'lei',loc:'ro-RO'},
+   {f:'🇧🇬',n:'Bulgaristan',c:'+359',cur:'BGN',sym:'лв',loc:'bg-BG'},
+   {f:'🇷🇺',n:'Rusya',c:'+7',cur:'RUB',sym:'₽',loc:'ru-RU'},
+   {f:'🇺🇦',n:'Ukrayna',c:'+380',cur:'UAH',sym:'₴',loc:'uk-UA'},
+   {f:'🇦🇿',n:'Azerbaycan',c:'+994',cur:'AZN',sym:'₼',loc:'az-AZ'},
+   {f:'🇬🇪',n:'Gürcistan',c:'+995',cur:'GEL',sym:'₾',loc:'ka-GE'},
+   {f:'🇸🇦',n:'Suudi Arabistan',c:'+966',cur:'SAR',sym:'﷼',loc:'ar-SA'},
+   {f:'🇦🇪',n:'BAE',c:'+971',cur:'AED',sym:'د.إ',loc:'ar-AE'},
+   {f:'🇶🇦',n:'Katar',c:'+974',cur:'QAR',sym:'﷼',loc:'ar-QA'},
+   {f:'🇺🇸',n:'ABD',c:'+1',cur:'USD',sym:'$',loc:'en-US'},
+   {f:'🇨🇦',n:'Kanada',c:'+1',cur:'CAD',sym:'C$',loc:'en-CA'},
+   {f:'🇦🇺',n:'Avustralya',c:'+61',cur:'AUD',sym:'A$',loc:'en-AU'},
+   {f:'🇯🇵',n:'Japonya',c:'+81',cur:'JPY',sym:'¥',loc:'ja-JP'},
+   {f:'🇰🇷',n:'Güney Kore',c:'+82',cur:'KRW',sym:'₩',loc:'ko-KR'},
+   {f:'🇨🇳',n:'Çin',c:'+86',cur:'CNY',sym:'¥',loc:'zh-CN'},
+   {f:'🇮🇳',n:'Hindistan',c:'+91',cur:'INR',sym:'₹',loc:'hi-IN'},
+   {f:'🇵🇰',n:'Pakistan',c:'+92',cur:'PKR',sym:'₨',loc:'ur-PK'},
+   {f:'🇧🇷',n:'Brezilya',c:'+55',cur:'BRL',sym:'R$',loc:'pt-BR'},
+   {f:'🇲🇽',n:'Meksika',c:'+52',cur:'MXN',sym:'$',loc:'es-MX'},
+   {f:'🇿🇦',n:'Güney Afrika',c:'+27',cur:'ZAR',sym:'R',loc:'en-ZA'},
+   {f:'🇳🇬',n:'Nijerya',c:'+234',cur:'NGN',sym:'₦',loc:'en-NG'},
+   {f:'🇪🇬',n:'Mısır',c:'+20',cur:'EGP',sym:'E£',loc:'ar-EG'},
+   {f:'🇮🇶',n:'Irak',c:'+964',cur:'IQD',sym:'ع.د',loc:'ar-IQ'}
+ ];
+ const EUR_RATES={EUR:1,TRY:36.5,GBP:0.85,CHF:0.96,SEK:11.4,NOK:11.8,DKK:7.46,PLN:4.27,RON:4.97,BGN:1.96,RUB:97,UAH:44.5,AZN:1.83,GEL:2.93,SAR:4.06,AED:3.97,QAR:3.93,USD:1.08,CAD:1.47,AUD:1.65,JPY:162,KRW:1440,CNY:7.8,INR:90,PKR:303,BRL:5.6,MXN:20.5,ZAR:20.1,NGN:1700,EGP:33,IQD:1410};
+-const EUR_STEPS=[5,10,20,50,100];
++const EUR_STEPS=[10,50,100];
+ 
+ let selBrand='',selModel='',selColor='';
+ let selCur={cur:'TRY',sym:'₺',loc:'tr-TR'};
+ let selEur=5,liveRates=null,toastTmr=null,userData={};
+ let map,userMarker;
++let pendingThanks=false;
+ 
+ // clock
+ (function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();setTimeout(tick,30000);})();
+ 
+ // modals
+ function openModal(id){
+   document.getElementById(id).classList.add('on');
+   if(id==='m-country') renderCountry(COUNTRIES);
+   if(id==='m-brand')   renderBrandList(Object.keys(BRANDS));
+   if(id==='m-color')   renderColorList();
+   if(id==='m-yerver')  document.getElementById('m-car-info').textContent=[selColor,selBrand,selModel].filter(Boolean).join(' ')||'—';
+   if(id==='m-card'){
+     const btn=document.getElementById('card-pay-btn');
+     if(btn)btn.textContent='Ödemeyi Tamamla — '+fmtAmt(selEur);
+     setTimeout(mountStripeCard, 100);
+   }
+ }
+ function closeModal(id){document.getElementById(id).classList.remove('on');}
+ 
+ // country
+ function renderCountry(list){
+   document.getElementById('country-list').innerHTML=list.map(c=>`<div class="mrow" onclick="pickCountry('${c.f}','${c.c}','${c.cur}','${c.sym}','${c.loc}')"><span style="font-size:20px;line-height:1">${c.f}</span><span class="mrow-main">${c.n}</span><span class="mrow-sub">${c.c}</span></div>`).join('');
+ }
+ function filterCountry(q){const f=q.toLowerCase();renderCountry(f?COUNTRIES.filter(c=>c.n.toLowerCase().includes(f)||c.c.includes(f)):COUNTRIES);}
+ function pickCountry(flag,code,cur,sym,loc){
+@@ -627,51 +621,51 @@ function mountStripeCard() {
+         color: '#2C3A2E',
+         fontFamily: '"DM Sans", sans-serif',
+         '::placeholder': { color: '#8FA490' }
+       },
+       invalid: { color: '#D63030' }
+     }
+   });
+   stripeCard.mount('#stripe-card-element');
+   stripeCard.on('change', e => {
+     document.getElementById('stripe-card-error').textContent = e.error ? e.error.message : '';
+   });
+ }
+ 
+ async function createPaymentIntent() {
+   const amt = selEur * (EUR_RATES[selCur.cur] || 1);
+   const res = await fetch('/api/create-payment', {
+     method: 'POST',
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify({ amount: amt, currency: selCur.cur })
+   });
+   if (!res.ok) throw new Error('Sunucu hatası');
+   return res.json();
+ }
+ 
+ async function doPay(method) {
+-  const labels = { apple: 'Apple Pay', google: 'Google Pay', paypal: 'PayPal' };
++  const labels = { apple: 'Apple Pay', google: 'Google Pay' };
+   showToast('⏳ Ödeme hazırlanıyor...', 2000);
+ 
+   let clientSecret;
+   try {
+     const data = await createPaymentIntent();
+     clientSecret = data.clientSecret;
+   } catch(e) {
+     showToast('❌ Sunucuya bağlanılamadı.', 3000);
+     return;
+   }
+ 
+   const amt = Math.round(selEur * (EUR_RATES[selCur.cur] || 1) * 100);
+   const pr = stripe.paymentRequest({
+     country: 'TR',
+     currency: selCur.cur.toLowerCase(),
+     total: { label: 'Park Kardeşliği Destek', amount: amt },
+     requestPayerName: false,
+     requestPayerEmail: false,
+   });
+ 
+   const canPay = await pr.canMakePayment();
+   if (canPay) {
+     pr.show();
+     pr.on('paymentmethod', async e => {
+       const { error } = await stripe.confirmCardPayment(clientSecret, {
+@@ -703,141 +697,158 @@ async function doCardPay() {
+   } catch(e) {
+     showToast('❌ Sunucuya bağlanılamadı.', 3000);
+     btn.textContent = 'Ödemeyi Tamamla — ' + fmtAmt(selEur);
+     btn.disabled = false;
+     return;
+   }
+ 
+   const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+     payment_method: { card: stripeCard }
+   });
+ 
+   if (error) {
+     document.getElementById('stripe-card-error').textContent = error.message;
+     btn.textContent = 'Ödemeyi Tamamla — ' + fmtAmt(selEur);
+     btn.disabled = false;
+   } else {
+     closeModal('m-card');
+     showSov('Teşekkürler! ☕', 'Kart ödemin alındı. Desteğin sunucuları ayakta tutuyor!');
+   }
+ }
+ 
+ function fmtCard(){}
+ function fmtExpiry(){}
+ 
+ // login
++function sendOtp(){
++  const ph=document.getElementById('phone-inp').value.trim();
++  if(ph.length<8){showToast('Lütfen geçerli bir telefon numarası gir.');return;}
++  showToast('OTP kodun gönderildi: 1234 (demo)',3000);
++  const code=prompt('Doğrulama kodunu gir (demo: 1234)');
++  if(code==='1234')doLogin();
++  else showToast('Kod yanlış veya iptal edildi.',3000);
++}
++
+ function doLogin(){
+   const ph=document.getElementById('phone-inp').value.trim();
+   const br=selBrand||'Araç',mo=selModel||'',cl=selColor||'';
+   userData={phone:ph,brand:br,model:mo,color:cl};
+   document.getElementById('p-avatar').textContent=br[0].toUpperCase();
+   document.getElementById('p-name').textContent=[cl,br,mo].filter(Boolean).join(' ');
+   document.getElementById('s-onboard').classList.remove('on');
+   document.getElementById('s-map').classList.add('on');
+   document.getElementById('nav').classList.add('on');
+   showToast('Hoş geldin! '+[cl,br,mo].filter(Boolean).join(' ')+' olarak kayıtlandın.');
+   setTimeout(initMap,50);
+ }
+ 
+ // screens
+ function goScreen(id){
+   ['map','profile'].forEach(s=>{
+     document.getElementById('s-'+s).classList.toggle('on',s===id);
+     const nl=document.getElementById('nl-'+s);
+     if(nl)nl.classList.toggle('on',s===id);
+   });
+ }
+ 
+ // map
+ function initMap(){
+   if(map)return;
+   if(typeof L==='undefined'){showToast('⚠️ Harita yüklenemedi, internet bağlantını kontrol et.',4000);return;}
+   map=L.map('leaflet-map',{zoomControl:false,attributionControl:true}).setView([41.0082,28.9784],14);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+-  const greenIcon=L.divIcon({className:'',html:`<div style="background:white;border-radius:12px;padding:5px 10px;font-size:10px;font-weight:500;color:#2C3A2E;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15);border:1.5px solid rgba(123,174,138,.6);display:flex;flex-direction:column;align-items:center;gap:2px"><span>Beyaz Megane</span><div style="width:2px;height:5px;background:#7BAE8A;margin:0 auto"></div><div style="width:9px;height:9px;border-radius:50%;background:#7BAE8A;border:2px solid white"></div></div>`,iconAnchor:[50,40]});
+-  L.marker([41.0120,28.9740],{icon:greenIcon}).bindPopup('<b>Beyaz Megane</b><br>A. Kaya · ~80m<br><button onclick="openModal(\'m-gidiyorum\')" style="margin-top:6px;background:#7AACCB;color:white;border:none;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12px">Gidiyorum</button>').addTo(map);
++  const blueIcon=L.divIcon({className:'',html:`<div style="background:rgba(232,243,249,.95);border-radius:12px;padding:5px 10px;font-size:10px;font-weight:500;color:#2C3A2E;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15);border:1.5px solid rgba(122,172,203,.7);display:flex;flex-direction:column;align-items:center;gap:2px"><span>Beyaz Renault Megane</span><div style="width:2px;height:5px;background:#7AACCB;margin:0 auto"></div><div style="width:9px;height:9px;border-radius:50%;background:rgba(122,172,203,.9);border:2px solid white"></div></div>`,iconAnchor:[65,40]});
++  L.marker([41.0120,28.9740],{icon:blueIcon}).bindPopup('<b>Beyaz Renault Megane</b><br>A. Kaya · ~80m<br><button onclick="openModal(\'m-gidiyorum\')" style="margin-top:6px;background:#7AACCB;color:white;border:none;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12px">Yoldayım, 2 dakikaya</button>').addTo(map);
+   setTimeout(()=>map.invalidateSize(),100);
+ }
+ 
+ function goToMyLocation(){
+   const btn=document.getElementById('locate-btn');
+   btn.style.transform='scale(.9)';
+   setTimeout(()=>btn.style.transform='scale(1)',150);
+   if(!map){showToast('Önce giriş yapman gerekiyor.');return;}
+   showToast('📍 Konum alınıyor...',2000);
+   navigator.geolocation.getCurrentPosition(
+     pos=>{
+       const{latitude:lat,longitude:lng}=pos.coords;
+       map.flyTo([lat,lng],16,{animate:true,duration:1});
+       if(window._myLocMarker)map.removeLayer(window._myLocMarker);
+       window._myLocMarker=L.circleMarker([lat,lng],{radius:8,fillColor:'#7AACCB',fillOpacity:1,color:'white',weight:2.5}).addTo(map);
+     },
+     ()=>showToast('⚠️ Konum izni gerekli.',3000),
+     {enableHighAccuracy:true,timeout:8000}
+   );
+ }
+ 
+ function doYerVer(){
+   closeModal('m-yerver');
+   showToast('📍 Konum alınıyor...',2000);
+   navigator.geolocation.getCurrentPosition(
+     pos=>{
+       const{latitude:lat,longitude:lng}=pos.coords;
+-      const lbl=[userData.color,userData.model].filter(Boolean).join(' ')||'Araç';
++      const lbl=[userData.color,userData.brand,userData.model].filter(Boolean).join(' ')||'Araç';
+       if(userMarker)map.removeLayer(userMarker);
+-      const myIcon=L.divIcon({className:'',html:`<div style="background:#EAF3EE;border-radius:12px;padding:5px 10px;font-size:10px;font-weight:500;color:#2C3A2E;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.15);border:1.5px solid #7BAE8A;display:flex;flex-direction:column;align-items:center;gap:2px"><span>${lbl}</span><div style="width:2px;height:5px;background:#7BAE8A;margin:0 auto"></div><div style="width:9px;height:9px;border-radius:50%;background:#7BAE8A;border:2px solid white"></div></div>`,iconAnchor:[40,40]});
++      const myIcon=L.divIcon({className:'',html:`<div style="background:rgba(232,243,249,.95);border-radius:12px;padding:5px 10px;font-size:10px;font-weight:500;color:#2C3A2E;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.15);border:1.5px solid #7AACCB;display:flex;flex-direction:column;align-items:center;gap:2px"><span>${lbl}</span><div style="width:2px;height:5px;background:#7AACCB;margin:0 auto"></div><div style="width:9px;height:9px;border-radius:50%;background:rgba(122,172,203,.9);border:2px solid white"></div></div>`,iconAnchor:[70,40]});
+       userMarker=L.marker([lat,lng],{icon:myIcon}).addTo(map);
+       map.flyTo([lat,lng],16,{animate:true,duration:1.2});
+-      document.getElementById('live-cnt').textContent='3 boş yer';
+-      showToast('📍 Konumun paylaşıldı!',4000);
++      document.getElementById('live-cnt').textContent='3 mavi pin aktif';
++      showToast('📍 Mavi pinin paylaşıldı!',4000);
+       setTimeout(()=>showToast('✓ Birisi yola çıktı, 2dk içinde gelecek!',4000),7000);
+     },
+-    ()=>{showToast('⚠️ Konum izni gerekli.',4000);document.getElementById('live-cnt').textContent='3 boş yer';},
++    ()=>{showToast('⚠️ Konum izni gerekli.',4000);document.getElementById('live-cnt').textContent='3 mavi pin aktif';},
+     {enableHighAccuracy:true,timeout:8000}
+   );
+ }
+ 
+ function doGidiyorum(){
+   closeModal('m-gidiyorum');
+   showToast('✓ "Yoldayım" sinyali gönderildi!',4000);
+   setTimeout(()=>{
+-    document.getElementById('live-cnt').textContent='1 boş yer';
+-    setTimeout(()=>showSov('Yerine oturdun!','Teşekkür kartı göndermek ister misin?',true),4000);
++    document.getElementById('live-cnt').textContent='1 mavi pin aktif';
++    setTimeout(()=>showSov('Yerine oturdun!','Yardım eden kişiye tek dokunuşla teşekkür gönderebilirsin.',true),4000);
+   },3000);
+ }
+ 
+ // toast
+ function showToast(msg,dur=3000){
+   clearTimeout(toastTmr);
+   const t=document.getElementById('toast');
+   document.getElementById('toast-msg').textContent=msg;
+   t.classList.remove('hide');
+   toastTmr=setTimeout(()=>t.classList.add('hide'),dur);
+ }
+ 
+ // success overlay
+ function showSov(title,sub,withThank){
+   const ov=document.getElementById('sov');
++  const thanksBtn=document.getElementById('thanks-btn');
+   document.getElementById('sov-title').textContent=title;
+   document.getElementById('sov-sub').textContent=sub;
++  pendingThanks=!!withThank;
++  thanksBtn.style.display=withThank?'block':'none';
+   ov.classList.add('on');
+   setTimeout(()=>{
+-    ov.classList.remove('on');
+-    if(withThank){
+-      const list=document.getElementById('p-cards');
+-      const d=document.createElement('div');d.className='tcard';
+-      d.innerHTML='<div class="tico s">🌿</div><div><div class="tmsg">"Tam zamanında, teşekkürler!"</div><div class="tfrom">Yeni · az önce</div></div>';
+-      list.prepend(d);
+-      const n=document.getElementById('p-thanks');
+-      n.textContent=parseInt(n.textContent)+1;
+-      showToast('Teşekkür kartı profil sayfanda!',4000);
+-    }
+-  },withThank?3000:2500);
++    if(!pendingThanks)ov.classList.remove('on');
++  },withThank?5000:2500);
++}
++
++function sendThanksCard(){
++  if(!pendingThanks)return;
++  pendingThanks=false;
++  const list=document.getElementById('p-cards');
++  const d=document.createElement('div');d.className='tcard';
++  d.innerHTML='<div class="tico s">🌿</div><div><div class="tmsg">"Tam zamanında, teşekkürler!"</div><div class="tfrom">Yeni · az önce</div></div>';
++  list.prepend(d);
++  const n=document.getElementById('p-thanks');
++  n.textContent=parseInt(n.textContent)+1;
++  document.getElementById('sov').classList.remove('on');
++  showToast('Teşekkür kartı gönderildi!',4000);
+ }
+ 
+ // init
+ buildBrandGrid();
++selEur=10;
+ renderDonate();
+ fetchRates();
+ </script>
+ </body>
+ </html>
