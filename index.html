@@ -316,19 +316,75 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
       <div class="amts" id="d-amts"></div>
       <div class="rate-info" id="d-rate"></div>
       <!-- Payment methods grid -->
-      <div class="pay-grid">
-        <button class="pay-method" onclick="doPay('apple')">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M11.5 2C10.7 2 9.8 2.6 9.3 3.3 8.9 3.9 8.6 4.7 8.7 5.5 9.6 5.5 10.5 4.9 11 4.2 11.5 3.5 11.8 2.7 11.5 2Z" fill="currentColor"/><path d="M13.8 10.8C13.4 11.7 13.2 12.1 12.7 13 12 14.2 11.1 15 10.1 15 9.2 15 8.8 14.4 7.9 14.4 7 14.4 6.6 15 5.7 15 4.7 15 3.7 14.1 3 12.9 2 11.4 1.5 9.8 1.5 8.3 1.5 6 3 4.5 4.9 4.5 5.8 4.5 6.7 4.9 7.3 4.9 7.9 4.9 8.9 4.5 10 4.5 10.5 4.5 11.9 4.7 12.9 6.1 12 6.5 13.8 7.9 13.8 10.8Z" fill="currentColor"/></svg>
-          Apple Pay
-        </button>
-        <button class="pay-method" onclick="doPay('google')">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><text y="13" font-size="13" fill="#4285F4" font-family="sans-serif" font-weight="700">G</text></svg>
-          Google Pay
-        </button>
-        <button class="pay-method pp" onclick="doPay('paypal')">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M12 3.5C12 5.4 10.7 7 8.5 7H6.5L5.8 11H3.5L5 3H9C10.7 3 12 4 12 5.5V3.5Z" fill="#003087"/><path d="M13 5.5C13 7.4 11.7 9 9.5 9H7.5L6.8 13H4.5L6 5H10C11.7 5 13 6 13 7.5V5.5Z" fill="#009cde" opacity=".8"/></svg>
-          PayPal
-        </button>
+     const stripe = Stripe('pk_test_SENIN_KEY');
+
+async function doPay(method) {
+  const labels = { apple: 'Apple Pay', google: 'Google Pay', paypal: 'PayPal' };
+  showToast('⏳ Ödeme hazırlanıyor...', 2000);
+
+  const amt = selEur * (EUR_RATES[selCur.cur] || 1);
+  const res = await fetch('/api/create-payment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount: amt, currency: selCur.cur })
+  });
+  const { clientSecret } = await res.json();
+
+  const elements = stripe.elements();
+  const pr = stripe.paymentRequest({
+    country: 'TR',
+    currency: selCur.cur.toLowerCase(),
+    total: { label: 'Park Kardeşliği Destek', amount: Math.round(amt * 100) },
+    requestPayerName: false,
+    requestPayerEmail: false,
+  });
+
+  pr.canMakePayment().then(result => {
+    if(result) {
+      pr.show();
+    } else {
+      showToast('⚠️ ' + labels[method] + ' bu cihazda desteklenmiyor. Kart ile dene.', 3500);
+      openModal('m-card');
+    }
+  });
+
+  pr.on('paymentmethod', async (e) => {
+    const { error } = await stripe.confirmCardPayment(clientSecret, {
+      payment_method: e.paymentMethod.id
+    }, { handleActions: false });
+    if(error) { e.complete('fail'); showToast('❌ Ödeme başarısız.', 3000); }
+    else { e.complete('success'); showSov('Teşekkürler! ☕', labels[method] + ' ile ödemen alındı!'); }
+  });
+}
+
+async function doCardPay() {
+  closeModal('m-card');
+  showToast('⏳ Ödeme işleniyor...', 2000);
+
+  const amt = selEur * (EUR_RATES[selCur.cur] || 1);
+  const res = await fetch('/api/create-payment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount: amt, currency: selCur.cur })
+  });
+  const { clientSecret } = await res.json();
+
+  const elements = stripe.elements();
+  const card = elements.create('card', {
+    style: { base: { fontSize: '15px', color: '#2C3A2E', fontFamily: 'DM Sans, sans-serif' } }
+  });
+
+  // Stripe card elementi modal içine monte et
+  const mountDiv = document.getElementById('stripe-card-mount');
+  if(mountDiv) { card.mount(mountDiv); }
+
+  const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+    payment_method: { card }
+  });
+
+  if(error) showToast('❌ ' + error.message, 4000);
+  else showSov('Teşekkürler! ☕', 'Kart ödemin alındı!');
+}
         <button class="pay-method cc" onclick="openModal('m-card')">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M1 6h14" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="8.5" width="3" height="1.5" rx=".5" fill="currentColor"/></svg>
           Kredi Kartı
@@ -826,7 +882,7 @@ function showSov(title,sub,withThank){
 }
 
 // payment
-function doPay(method){
+function (method){
   const labels={apple:'Apple Pay',google:'Google Pay',paypal:'PayPal'};
   showSov('Teşekkürler! ☕',''+labels[method]+' ile ödemen alındı. Desteğin için çok teşekkürler!');
 }
@@ -853,3 +909,16 @@ fetchRates();
 </script>
 </body>
 </html>
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+
+export default async function handler(req, res) {
+  if(req.method !== 'POST') return res.status(405).end();
+  const { amount, currency } = req.body;
+  const paymentIntent = await stripe.paymentIntents.create({
+    amount: Math.round(amount * 100),
+    currency: currency.toLowerCase(),
+    payment_method_types: ['card'],
+  });
+  res.json({ clientSecret: paymentIntent.client_secret });
+}
+<script src="https://js.stripe.com/v3/"></script>
