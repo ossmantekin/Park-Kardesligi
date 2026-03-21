@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Fraunces:wght@300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:#dde8dc}
@@ -176,7 +177,7 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
       </svg>
     </div>
     <div class="app-name">Park Kardeşliği</div>
-    <div class="app-sub">Şehirde yardımlaşmanın en sade hali. Ücretsiz, reklamsız, karşılıksız.</div>
+    <div class="app-sub">Şehirde yardımlaşmanın en sade hali. Ücretsiz, reklamlı, karşılıksız.</div>
 
     <div class="ibox">
       <button onclick="openModal('m-country')" style="display:flex;align-items:center;gap:5px;background:none;border:none;cursor:pointer;padding:0;flex-shrink:0;font-family:'DM Sans',sans-serif">
@@ -294,7 +295,7 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
     </div>
     <div class="dbox">
       <div class="dt">☕ Sunucu Masraflarına Destek</div>
-      <div class="ds">Reklam yok, komisyon yok.<br>Bir kahve ısmarlamak ister misin?.</div>
+      <div class="ds">Reklam yok, komisyon yok.<br>Sever misin bir kahve ısmarlarsın.</div>
       <div class="amts" id="d-amts"></div>
       <div class="rate-info" id="d-rate"></div>
       <div class="pay-grid">
@@ -411,22 +412,9 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
         <div class="cf-title">Kredi / Banka Kartı</div>
         <div class="cf-sub">Ödeme bilgilerin güvenli şekilde şifrelenir.</div>
         <div class="cf-field">
-          <div class="cf-label">Kart Numarası</div>
-          <input class="cf-input" type="text" inputmode="numeric" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)">
-        </div>
-        <div class="cf-field">
-          <div class="cf-label">Kart Üzerindeki İsim</div>
-          <input class="cf-input" type="text" placeholder="AD SOYAD">
-        </div>
-        <div class="cf-row">
-          <div class="cf-field">
-            <div class="cf-label">Son Kullanma</div>
-            <input class="cf-input" type="text" inputmode="numeric" placeholder="AA / YY" maxlength="7" oninput="fmtExpiry(this)">
-          </div>
-          <div class="cf-field">
-            <div class="cf-label">CVV</div>
-            <input class="cf-input" type="text" inputmode="numeric" placeholder="•••" maxlength="4">
-          </div>
+          <div class="cf-label">Kart Bilgileri</div>
+          <div id="stripe-card-element" style="background:var(--cream);border:1.5px solid rgba(123,174,138,.2);border-radius:10px;padding:12px 13px;transition:border-color .15s"></div>
+          <div id="stripe-card-error" style="color:#D63030;font-size:11px;margin-top:4px;min-height:16px"></div>
         </div>
         <div class="cf-secure">
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="2" y="5" width="8" height="6" rx="1.5" stroke="#8FA490" stroke-width="1.2"/><path d="M4 5V3.5a2 2 0 014 0V5" stroke="#8FA490" stroke-width="1.2" stroke-linecap="round"/></svg>
@@ -553,7 +541,11 @@ function openModal(id){
   if(id==='m-brand')   renderBrandList(Object.keys(BRANDS));
   if(id==='m-color')   renderColorList();
   if(id==='m-yerver')  document.getElementById('m-car-info').textContent=[selColor,selBrand,selModel].filter(Boolean).join(' ')||'—';
-  if(id==='m-card'){const btn=document.getElementById('card-pay-btn');if(btn)btn.textContent='Ödemeyi Tamamla — '+fmtAmt(selEur);}
+  if(id==='m-card'){
+    const btn=document.getElementById('card-pay-btn');
+    if(btn)btn.textContent='Ödemeyi Tamamla — '+fmtAmt(selEur);
+    setTimeout(mountStripeCard, 100);
+  }
 }
 function closeModal(id){document.getElementById(id).classList.remove('on');}
 
@@ -622,25 +614,115 @@ function pickAmt(el,eur){selEur=eur;renderDonate();}
 async function fetchRates(){try{const r=await fetch('https://api.exchangerate-api.com/v4/latest/EUR');if(r.ok){liveRates=(await r.json()).rates;renderDonate();}}catch(e){}}
 
 // payment
-function doPay(method){
-  const labels={apple:'Apple Pay',google:'Google Pay',paypal:'PayPal'};
-  showSov('Teşekkürler! ☕',labels[method]+' ile ödemen alındı. Desteğin için teşekkürler!');
+const stripe = Stripe('pk_test_51TDDl0JpDD8jkrHxfmzBXuYnTuIGLhrY0BPC1E10LoDlT5jml3ys4WtuXuL4vK9oHy6xszyAVdCbGxRJWT0MpuOg00ctGaONL6');
+const stripeElements = stripe.elements();
+let stripeCard = null;
+
+function mountStripeCard() {
+  if (stripeCard) return;
+  stripeCard = stripeElements.create('card', {
+    style: {
+      base: {
+        fontSize: '15px',
+        color: '#2C3A2E',
+        fontFamily: '"DM Sans", sans-serif',
+        '::placeholder': { color: '#8FA490' }
+      },
+      invalid: { color: '#D63030' }
+    }
+  });
+  stripeCard.mount('#stripe-card-element');
+  stripeCard.on('change', e => {
+    document.getElementById('stripe-card-error').textContent = e.error ? e.error.message : '';
+  });
 }
-function doCardPay(){
-  closeModal('m-card');
-  showSov('Teşekkürler! ☕','Kart ödemin alındı. Desteğin sunucuları ayakta tutuyor!');
+
+async function createPaymentIntent() {
+  const amt = selEur * (EUR_RATES[selCur.cur] || 1);
+  const res = await fetch('/api/create-payment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount: amt, currency: selCur.cur })
+  });
+  if (!res.ok) throw new Error('Sunucu hatası');
+  return res.json();
 }
-function fmtCard(el){
-  let v=el.value.replace(/\D/g,'').slice(0,16);
-  el.value=v.replace(/(.{4})/g,'$1 ').trim();
-  const btn=document.getElementById('card-pay-btn');
-  if(btn)btn.textContent='Ödemeyi Tamamla — '+fmtAmt(selEur);
+
+async function doPay(method) {
+  const labels = { apple: 'Apple Pay', google: 'Google Pay', paypal: 'PayPal' };
+  showToast('⏳ Ödeme hazırlanıyor...', 2000);
+
+  let clientSecret;
+  try {
+    const data = await createPaymentIntent();
+    clientSecret = data.clientSecret;
+  } catch(e) {
+    showToast('❌ Sunucuya bağlanılamadı.', 3000);
+    return;
+  }
+
+  const amt = Math.round(selEur * (EUR_RATES[selCur.cur] || 1) * 100);
+  const pr = stripe.paymentRequest({
+    country: 'TR',
+    currency: selCur.cur.toLowerCase(),
+    total: { label: 'Park Kardeşliği Destek', amount: amt },
+    requestPayerName: false,
+    requestPayerEmail: false,
+  });
+
+  const canPay = await pr.canMakePayment();
+  if (canPay) {
+    pr.show();
+    pr.on('paymentmethod', async e => {
+      const { error } = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: e.paymentMethod.id
+      }, { handleActions: false });
+      if (error) {
+        e.complete('fail');
+        showToast('❌ Ödeme başarısız: ' + error.message, 4000);
+      } else {
+        e.complete('success');
+        showSov('Teşekkürler! ☕', labels[method] + ' ile ödemen alındı!');
+      }
+    });
+  } else {
+    showToast('⚠️ ' + labels[method] + ' bu cihazda aktif değil. Kart ile dene.', 3500);
+    openModal('m-card');
+  }
 }
-function fmtExpiry(el){
-  let v=el.value.replace(/\D/g,'').slice(0,4);
-  if(v.length>=3)v=v.slice(0,2)+' / '+v.slice(2);
-  el.value=v;
+
+async function doCardPay() {
+  const btn = document.getElementById('card-pay-btn');
+  btn.textContent = '⏳ İşleniyor...';
+  btn.disabled = true;
+
+  let clientSecret;
+  try {
+    const data = await createPaymentIntent();
+    clientSecret = data.clientSecret;
+  } catch(e) {
+    showToast('❌ Sunucuya bağlanılamadı.', 3000);
+    btn.textContent = 'Ödemeyi Tamamla — ' + fmtAmt(selEur);
+    btn.disabled = false;
+    return;
+  }
+
+  const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+    payment_method: { card: stripeCard }
+  });
+
+  if (error) {
+    document.getElementById('stripe-card-error').textContent = error.message;
+    btn.textContent = 'Ödemeyi Tamamla — ' + fmtAmt(selEur);
+    btn.disabled = false;
+  } else {
+    closeModal('m-card');
+    showSov('Teşekkürler! ☕', 'Kart ödemin alındı. Desteğin sunucuları ayakta tutuyor!');
+  }
 }
+
+function fmtCard(){}
+function fmtExpiry(){}
 
 // login
 function doLogin(){
