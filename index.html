@@ -104,17 +104,12 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
 .amts{display:flex;gap:5px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
 .amt{background:white;border:1.5px solid rgba(123,174,138,.3);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:500;color:var(--mid);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s;white-space:nowrap}
 .amt.on{background:var(--sage);border-color:var(--sage);color:white}
-.pays{display:flex;gap:6px;justify-content:center}
-.pbtn{background:var(--dark);color:white;border:none;border-radius:8px;padding:8px 15px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
-.pbtn.g{background:var(--sage)}
-.rate-info{font-size:10px;color:var(--soft);margin-top:6px;min-height:14px}
-.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.rate-info{font-size:10px;color:var(--soft);margin-top:6px;min-height:14px;margin-bottom:8px}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .pay-method{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--white);border:1.5px solid rgba(123,174,138,.25);border-radius:11px;padding:11px 8px;font-size:12px;font-weight:500;color:var(--dark);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s}
 .pay-method:active{transform:scale(.97);background:var(--sage-p)}
-.pay-method.pp{border-color:rgba(0,156,222,.25);color:#003087}
-.pay-method.pp:active{background:#E8F4FF}
-.pay-method.cc{border-color:rgba(123,174,138,.25);color:var(--mid)}
-.pay-method.cc:active{background:var(--sage-p)}
+.pay-method.pp{border-color:rgba(0,100,200,.2);color:#003087}
+.pay-method.cc{color:var(--mid)}
 
 /* NAV */
 #nav{background:var(--white);border-top:1px solid rgba(123,174,138,.1);padding:7px 20px 16px;display:none;justify-content:space-around;flex-shrink:0}
@@ -131,7 +126,6 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
 .mhead{padding:16px 18px 12px;border-bottom:1px solid rgba(123,174,138,.1);flex-shrink:0}
 .mhandle{width:34px;height:4px;background:var(--sand);border-radius:2px;margin:0 auto 12px}
 .mtitle{font-family:'Fraunces',serif;font-weight:300;font-size:17px;color:var(--dark);margin-bottom:2px}
-.msub{font-size:11px;color:var(--soft)}
 .msearch{margin-top:10px;background:var(--cream);border-radius:var(--rs);border:1.5px solid rgba(123,174,138,.2);padding:8px 12px;display:flex;align-items:center;gap:7px}
 .msearch input{border:none;outline:none;font-size:14px;font-family:'DM Sans',sans-serif;background:transparent;color:var(--dark);width:100%}
 .mlist{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding:5px 0}
@@ -146,7 +140,6 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
 .mc-info strong{color:var(--dark)}
 .mc-ok{width:100%;background:var(--sage);color:white;border:none;border-radius:var(--rs);padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;margin-bottom:7px}
 .mc-cancel{width:100%;background:transparent;color:var(--soft);border:none;border-radius:var(--rs);padding:10px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer}
-/* card form */
 .card-form{padding:20px 18px 34px;display:flex;flex-direction:column;gap:10px}
 .cf-title{font-family:'Fraunces',serif;font-weight:300;font-size:19px;color:var(--dark);margin-bottom:2px}
 .cf-sub{font-size:12px;color:var(--soft);margin-bottom:4px}
@@ -224,23 +217,12 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
   <!-- MAP -->
   <div class="screen" id="s-map">
     <div id="map-area">
-      <!-- Leaflet harita buraya yüklenir -->
       <div id="leaflet-map" style="position:absolute;inset:0;z-index:1"></div>
-
       <div class="map-top">
         <div class="map-logo">Park Kardeşliği</div>
         <div class="live-pill"><div class="ldot"></div><span id="live-cnt">2 boş yer</span></div>
       </div>
-
-      <!-- Konumuma Git butonu -->
-      <button id="locate-btn" onclick="goToMyLocation()" title="Konumuma git" style="
-        position:absolute;bottom:16px;right:14px;z-index:10;
-        width:42px;height:42px;border-radius:50%;
-        background:white;border:none;cursor:pointer;
-        box-shadow:0 2px 10px rgba(0,0,0,.18);
-        display:flex;align-items:center;justify-content:center;
-        transition:transform .15s;
-      ">
+      <button id="locate-btn" onclick="goToMyLocation()" title="Konumuma git" style="position:absolute;bottom:16px;right:14px;z-index:10;width:42px;height:42px;border-radius:50%;background:white;border:none;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;transition:transform .15s">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="12" r="3.5" fill="#7BAE8A"/>
           <circle cx="12" cy="12" r="7" stroke="#7BAE8A" stroke-width="1.5" fill="none"/>
@@ -315,76 +297,19 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
       <div class="ds">Reklam yok, komisyon yok.<br>Sever misin bir kahve ısmarlarsın.</div>
       <div class="amts" id="d-amts"></div>
       <div class="rate-info" id="d-rate"></div>
-      <!-- Payment methods grid -->
-     const stripe = Stripe('pk_test_SENIN_KEY');
-
-async function doPay(method) {
-  const labels = { apple: 'Apple Pay', google: 'Google Pay', paypal: 'PayPal' };
-  showToast('⏳ Ödeme hazırlanıyor...', 2000);
-
-  const amt = selEur * (EUR_RATES[selCur.cur] || 1);
-  const res = await fetch('/api/create-payment', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount: amt, currency: selCur.cur })
-  });
-  const { clientSecret } = await res.json();
-
-  const elements = stripe.elements();
-  const pr = stripe.paymentRequest({
-    country: 'TR',
-    currency: selCur.cur.toLowerCase(),
-    total: { label: 'Park Kardeşliği Destek', amount: Math.round(amt * 100) },
-    requestPayerName: false,
-    requestPayerEmail: false,
-  });
-
-  pr.canMakePayment().then(result => {
-    if(result) {
-      pr.show();
-    } else {
-      showToast('⚠️ ' + labels[method] + ' bu cihazda desteklenmiyor. Kart ile dene.', 3500);
-      openModal('m-card');
-    }
-  });
-
-  pr.on('paymentmethod', async (e) => {
-    const { error } = await stripe.confirmCardPayment(clientSecret, {
-      payment_method: e.paymentMethod.id
-    }, { handleActions: false });
-    if(error) { e.complete('fail'); showToast('❌ Ödeme başarısız.', 3000); }
-    else { e.complete('success'); showSov('Teşekkürler! ☕', labels[method] + ' ile ödemen alındı!'); }
-  });
-}
-
-async function doCardPay() {
-  closeModal('m-card');
-  showToast('⏳ Ödeme işleniyor...', 2000);
-
-  const amt = selEur * (EUR_RATES[selCur.cur] || 1);
-  const res = await fetch('/api/create-payment', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount: amt, currency: selCur.cur })
-  });
-  const { clientSecret } = await res.json();
-
-  const elements = stripe.elements();
-  const card = elements.create('card', {
-    style: { base: { fontSize: '15px', color: '#2C3A2E', fontFamily: 'DM Sans, sans-serif' } }
-  });
-
-  // Stripe card elementi modal içine monte et
-  const mountDiv = document.getElementById('stripe-card-mount');
-  if(mountDiv) { card.mount(mountDiv); }
-
-  const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
-    payment_method: { card }
-  });
-
-  if(error) showToast('❌ ' + error.message, 4000);
-  else showSov('Teşekkürler! ☕', 'Kart ödemin alındı!');
-}
+      <div class="pay-grid">
+        <button class="pay-method" onclick="doPay('apple')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          Apple Pay
+        </button>
+        <button class="pay-method" onclick="doPay('google')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Google Pay
+        </button>
+        <button class="pay-method pp" onclick="doPay('paypal')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M7.076 21.337H4.105a.641.641 0 0 1-.633-.74L5.963 3.88a.774.774 0 0 1 .765-.659h5.674c2.596 0 4.414.556 5.402 1.652.944 1.05 1.175 2.474.687 4.237-.02.073-.04.147-.062.222-.986 3.963-4.004 5.328-7.958 5.328H8.33a.952.952 0 0 0-.94.804l-.314 5.873z" fill="#009cde"/><path d="M19.054 8.213c-.02.073-.04.147-.062.222-.986 3.963-4.004 5.328-7.958 5.328H8.81a.952.952 0 0 0-.94.804l-.947 6.01a.641.641 0 0 1-.633.54H3.963l-.033.209a.53.53 0 0 0 .524.613h3.679a.774.774 0 0 0 .765-.659l.032-.163.614-3.895.04-.215a.774.774 0 0 1 .765-.659h.483c3.12 0 5.564-1.267 6.278-4.936.299-1.532.144-2.811-.656-3.71z" fill="#003087"/></svg>
+          PayPal
+        </button>
         <button class="pay-method cc" onclick="openModal('m-card')">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M1 6h14" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="8.5" width="3" height="1.5" rx=".5" fill="currentColor"/></svg>
           Kredi Kartı
@@ -477,24 +402,22 @@ async function doCardPay() {
       </div>
     </div>
   </div>
-  <!-- MODAL: Credit Card -->
+
+  <!-- MODAL: Kredi Kartı -->
   <div class="mback" id="m-card" onclick="if(event.target===this)closeModal('m-card')">
     <div class="mpanel">
       <div class="mhandle" style="margin:16px auto 0"></div>
       <div class="card-form">
         <div class="cf-title">Kredi / Banka Kartı</div>
         <div class="cf-sub">Ödeme bilgilerin güvenli şekilde şifrelenir.</div>
-
         <div class="cf-field">
           <div class="cf-label">Kart Numarası</div>
           <input class="cf-input" type="text" inputmode="numeric" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)">
         </div>
-
         <div class="cf-field">
           <div class="cf-label">Kart Üzerindeki İsim</div>
           <input class="cf-input" type="text" placeholder="AD SOYAD">
         </div>
-
         <div class="cf-row">
           <div class="cf-field">
             <div class="cf-label">Son Kullanma</div>
@@ -505,28 +428,24 @@ async function doCardPay() {
             <input class="cf-input" type="text" inputmode="numeric" placeholder="•••" maxlength="4">
           </div>
         </div>
-
         <div class="cf-secure">
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="2" y="5" width="8" height="6" rx="1.5" stroke="#8FA490" stroke-width="1.2"/><path d="M4 5V3.5a2 2 0 014 0V5" stroke="#8FA490" stroke-width="1.2" stroke-linecap="round"/></svg>
           256-bit SSL şifreleme · Kart bilgilerin saklanmaz
         </div>
-
-        <!-- Accepted cards -->
         <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
-          <div style="background:#1A1F71;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 6px;letter-spacing:.03em">VISA</div>
-          <div style="background:#EB001B;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 5px;letter-spacing:.03em">MC</div>
-          <div style="background:#2E77BC;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 5px;letter-spacing:.03em">AMEX</div>
-          <div style="background:#003087;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 5px;letter-spacing:.03em">Troy</div>
+          <div style="background:#1A1F71;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 6px">VISA</div>
+          <div style="background:#EB001B;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 5px">MC</div>
+          <div style="background:#2E77BC;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 5px">AMEX</div>
+          <div style="background:#003087;color:white;font-size:9px;font-weight:700;border-radius:4px;padding:3px 5px">Troy</div>
           <span style="font-size:10px;color:var(--soft);margin-left:2px">ve diğerleri</span>
         </div>
-
         <button class="cf-ok" id="card-pay-btn" onclick="doCardPay()">Ödemeyi Tamamla</button>
         <button class="mc-cancel" onclick="closeModal('m-card')">İptal</button>
       </div>
     </div>
   </div>
 
-</div>
+</div><!-- /#app -->
 
 <script>
 const POPULAR=['Renault','Volkswagen','Toyota','Ford','Fiat','Hyundai','BMW','Mercedes-Benz','Opel','Dacia','Kia','TOGG'];
@@ -622,6 +541,7 @@ const EUR_STEPS=[5,10,20,50,100];
 let selBrand='',selModel='',selColor='';
 let selCur={cur:'TRY',sym:'₺',loc:'tr-TR'};
 let selEur=5,liveRates=null,toastTmr=null,userData={};
+let map,userMarker;
 
 // clock
 (function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();setTimeout(tick,30000);})();
@@ -633,10 +553,7 @@ function openModal(id){
   if(id==='m-brand')   renderBrandList(Object.keys(BRANDS));
   if(id==='m-color')   renderColorList();
   if(id==='m-yerver')  document.getElementById('m-car-info').textContent=[selColor,selBrand,selModel].filter(Boolean).join(' ')||'—';
-  if(id==='m-card'){
-    const btn=document.getElementById('card-pay-btn');
-    if(btn) btn.textContent='Ödemeyi Tamamla — '+fmtAmt(selEur);
-  }
+  if(id==='m-card'){const btn=document.getElementById('card-pay-btn');if(btn)btn.textContent='Ödemeyi Tamamla — '+fmtAmt(selEur);}
 }
 function closeModal(id){document.getElementById(id).classList.remove('on');}
 
@@ -704,6 +621,27 @@ function renderDonate(){
 function pickAmt(el,eur){selEur=eur;renderDonate();}
 async function fetchRates(){try{const r=await fetch('https://api.exchangerate-api.com/v4/latest/EUR');if(r.ok){liveRates=(await r.json()).rates;renderDonate();}}catch(e){}}
 
+// payment
+function doPay(method){
+  const labels={apple:'Apple Pay',google:'Google Pay',paypal:'PayPal'};
+  showSov('Teşekkürler! ☕',labels[method]+' ile ödemen alındı. Desteğin için teşekkürler!');
+}
+function doCardPay(){
+  closeModal('m-card');
+  showSov('Teşekkürler! ☕','Kart ödemin alındı. Desteğin sunucuları ayakta tutuyor!');
+}
+function fmtCard(el){
+  let v=el.value.replace(/\D/g,'').slice(0,16);
+  el.value=v.replace(/(.{4})/g,'$1 ').trim();
+  const btn=document.getElementById('card-pay-btn');
+  if(btn)btn.textContent='Ödemeyi Tamamla — '+fmtAmt(selEur);
+}
+function fmtExpiry(el){
+  let v=el.value.replace(/\D/g,'').slice(0,4);
+  if(v.length>=3)v=v.slice(0,2)+' / '+v.slice(2);
+  el.value=v;
+}
+
 // login
 function doLogin(){
   const ph=document.getElementById('phone-inp').value.trim();
@@ -715,7 +653,7 @@ function doLogin(){
   document.getElementById('s-map').classList.add('on');
   document.getElementById('nav').classList.add('on');
   showToast('Hoş geldin! '+[cl,br,mo].filter(Boolean).join(' ')+' olarak kayıtlandın.');
-  setTimeout(initMap, 50); // ekran geçişinden sonra haritayı başlat
+  setTimeout(initMap,50);
 }
 
 // screens
@@ -727,119 +665,52 @@ function goScreen(id){
   });
 }
 
-function goToMyLocation(){
-  const btn = document.getElementById('locate-btn');
-  btn.style.transform = 'scale(.9)';
-  setTimeout(()=>btn.style.transform='scale(1)', 150);
-
-  if(!map){ showToast('Önce giriş yapman gerekiyor.'); return; }
-
-  showToast('📍 Konum alınıyor...', 2000);
-
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      const {latitude: lat, longitude: lng} = pos.coords;
-      map.flyTo([lat, lng], 16, {animate: true, duration: 1});
-
-      // Mavi "benim konumum" noktası
-      if(window._myLocMarker) map.removeLayer(window._myLocMarker);
-      window._myLocMarker = L.circleMarker([lat, lng], {
-        radius: 8,
-        fillColor: '#7AACCB',
-        fillOpacity: 1,
-        color: 'white',
-        weight: 2.5
-      }).addTo(map);
-    },
-    () => showToast('⚠️ Konum izni gerekli.', 3000),
-    {enableHighAccuracy: true, timeout: 8000}
-  );
+// map
+function initMap(){
+  if(map)return;
+  if(typeof L==='undefined'){showToast('⚠️ Harita yüklenemedi, internet bağlantını kontrol et.',4000);return;}
+  map=L.map('leaflet-map',{zoomControl:false,attributionControl:true}).setView([41.0082,28.9784],14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  const greenIcon=L.divIcon({className:'',html:`<div style="background:white;border-radius:12px;padding:5px 10px;font-size:10px;font-weight:500;color:#2C3A2E;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15);border:1.5px solid rgba(123,174,138,.6);display:flex;flex-direction:column;align-items:center;gap:2px"><span>Beyaz Megane</span><div style="width:2px;height:5px;background:#7BAE8A;margin:0 auto"></div><div style="width:9px;height:9px;border-radius:50%;background:#7BAE8A;border:2px solid white"></div></div>`,iconAnchor:[50,40]});
+  L.marker([41.0120,28.9740],{icon:greenIcon}).bindPopup('<b>Beyaz Megane</b><br>A. Kaya · ~80m<br><button onclick="openModal(\'m-gidiyorum\')" style="margin-top:6px;background:#7AACCB;color:white;border:none;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12px">Gidiyorum</button>').addTo(map);
+  setTimeout(()=>map.invalidateSize(),100);
 }
 
-// map actions
-let map, userMarker;
-
-function initMap(){
-  if(map) return;
-  if(typeof L === 'undefined'){
-    showToast('⚠️ Harita yüklenemedi, internet bağlantını kontrol et.', 4000);
-    return;
-  }
-  map = L.map('leaflet-map', {
-    zoomControl: false,
-    attributionControl: true
-  }).setView([41.0082, 28.9784], 14); // İstanbul
-
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-  }).addTo(map);
-
-  // Özel yeşil marker ikonu
-  const greenIcon = L.divIcon({
-    className: '',
-    html: `<div style="
-      background:white;border-radius:12px;padding:5px 10px;
-      font-size:10px;font-weight:500;color:#2C3A2E;
-      white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15);
-      border:1.5px solid rgba(123,174,138,.6);
-      display:flex;flex-direction:column;align-items:center;gap:2px;
-    ">
-      <span id="demo-pin-lbl">Beyaz Megane</span>
-      <div style="width:2px;height:5px;background:#7BAE8A;margin:0 auto"></div>
-      <div style="width:9px;height:9px;border-radius:50%;background:#7BAE8A;border:2px solid white"></div>
-    </div>`,
-    iconAnchor: [50, 40]
-  });
-
-  // Demo pin — gerçek uygulamada sunucudan gelir
-  L.marker([41.0120, 28.9740], {icon: greenIcon})
-    .bindPopup('<b>Beyaz Megane</b><br>A. Kaya · ~80m<br><button onclick="openModal(\'m-gidiyorum\')" style="margin-top:6px;background:#7AACCB;color:white;border:none;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12px">Gidiyorum</button>')
-    .addTo(map);
-
-  setTimeout(()=>map.invalidateSize(), 100);
+function goToMyLocation(){
+  const btn=document.getElementById('locate-btn');
+  btn.style.transform='scale(.9)';
+  setTimeout(()=>btn.style.transform='scale(1)',150);
+  if(!map){showToast('Önce giriş yapman gerekiyor.');return;}
+  showToast('📍 Konum alınıyor...',2000);
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      const{latitude:lat,longitude:lng}=pos.coords;
+      map.flyTo([lat,lng],16,{animate:true,duration:1});
+      if(window._myLocMarker)map.removeLayer(window._myLocMarker);
+      window._myLocMarker=L.circleMarker([lat,lng],{radius:8,fillColor:'#7AACCB',fillOpacity:1,color:'white',weight:2.5}).addTo(map);
+    },
+    ()=>showToast('⚠️ Konum izni gerekli.',3000),
+    {enableHighAccuracy:true,timeout:8000}
+  );
 }
 
 function doYerVer(){
   closeModal('m-yerver');
-  showToast('📍 Konum alınıyor...', 2000);
-
+  showToast('📍 Konum alınıyor...',2000);
   navigator.geolocation.getCurrentPosition(
-    pos => {
-      const {latitude: lat, longitude: lng} = pos.coords;
-      const lbl = [userData.color, userData.model].filter(Boolean).join(' ') || 'Araç';
-
-      // Önceki marker varsa kaldır
-      if(userMarker) map.removeLayer(userMarker);
-
-      const myIcon = L.divIcon({
-        className: '',
-        html: `<div style="
-          background:#EAF3EE;border-radius:12px;padding:5px 10px;
-          font-size:10px;font-weight:500;color:#2C3A2E;
-          white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.15);
-          border:1.5px solid #7BAE8A;
-          display:flex;flex-direction:column;align-items:center;gap:2px;
-        ">
-          <span>${lbl}</span>
-          <div style="width:2px;height:5px;background:#7BAE8A;margin:0 auto"></div>
-          <div style="width:9px;height:9px;border-radius:50%;background:#7BAE8A;border:2px solid white"></div>
-        </div>`,
-        iconAnchor: [40, 40]
-      });
-
-      userMarker = L.marker([lat, lng], {icon: myIcon}).addTo(map);
-      map.flyTo([lat, lng], 16, {animate: true, duration: 1.2});
-      document.getElementById('live-cnt').textContent = '3 boş yer';
-      showToast('📍 Konumun paylaşıldı!', 4000);
-      setTimeout(()=>showToast('✓ Birisi yola çıktı, 2dk içinde gelecek!', 4000), 7000);
+    pos=>{
+      const{latitude:lat,longitude:lng}=pos.coords;
+      const lbl=[userData.color,userData.model].filter(Boolean).join(' ')||'Araç';
+      if(userMarker)map.removeLayer(userMarker);
+      const myIcon=L.divIcon({className:'',html:`<div style="background:#EAF3EE;border-radius:12px;padding:5px 10px;font-size:10px;font-weight:500;color:#2C3A2E;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.15);border:1.5px solid #7BAE8A;display:flex;flex-direction:column;align-items:center;gap:2px"><span>${lbl}</span><div style="width:2px;height:5px;background:#7BAE8A;margin:0 auto"></div><div style="width:9px;height:9px;border-radius:50%;background:#7BAE8A;border:2px solid white"></div></div>`,iconAnchor:[40,40]});
+      userMarker=L.marker([lat,lng],{icon:myIcon}).addTo(map);
+      map.flyTo([lat,lng],16,{animate:true,duration:1.2});
+      document.getElementById('live-cnt').textContent='3 boş yer';
+      showToast('📍 Konumun paylaşıldı!',4000);
+      setTimeout(()=>showToast('✓ Birisi yola çıktı, 2dk içinde gelecek!',4000),7000);
     },
-    err => {
-      // Konum izni reddedildi ya da kullanılamıyor
-      showToast('⚠️ Konum izni gerekli. Lütfen tarayıcı ayarlarından izin ver.', 4000);
-      document.getElementById('live-cnt').textContent = '3 boş yer';
-    },
-    {enableHighAccuracy: true, timeout: 8000}
+    ()=>{showToast('⚠️ Konum izni gerekli.',4000);document.getElementById('live-cnt').textContent='3 boş yer';},
+    {enableHighAccuracy:true,timeout:8000}
   );
 }
 
@@ -881,27 +752,6 @@ function showSov(title,sub,withThank){
   },withThank?3000:2500);
 }
 
-// payment
-function (method){
-  const labels={apple:'Apple Pay',google:'Google Pay',paypal:'PayPal'};
-  showSov('Teşekkürler! ☕',''+labels[method]+' ile ödemen alındı. Desteğin için çok teşekkürler!');
-}
-function doCardPay(){
-  closeModal('m-card');
-  showSov('Teşekkürler! ☕','Kart ödemin alındı. Desteğin sunucuları ayakta tutuyor!');
-}
-function fmtCard(el){
-  let v=el.value.replace(/\D/g,'').slice(0,16);
-  el.value=v.replace(/(.{4})/g,'$1 ').trim();
-  const btn=document.getElementById('card-pay-btn');
-  if(btn) btn.textContent='Ödemeyi Tamamla — '+fmtAmt(selEur);
-}
-function fmtExpiry(el){
-  let v=el.value.replace(/\D/g,'').slice(0,4);
-  if(v.length>=3) v=v.slice(0,2)+' / '+v.slice(2);
-  el.value=v;
-}
-
 // init
 buildBrandGrid();
 renderDonate();
@@ -909,16 +759,3 @@ fetchRates();
 </script>
 </body>
 </html>
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
-
-export default async function handler(req, res) {
-  if(req.method !== 'POST') return res.status(405).end();
-  const { amount, currency } = req.body;
-  const paymentIntent = await stripe.paymentIntents.create({
-    amount: Math.round(amount * 100),
-    currency: currency.toLowerCase(),
-    payment_method_types: ['card'],
-  });
-  res.json({ clientSecret: paymentIntent.client_secret });
-}
-<script src="https://js.stripe.com/v3/"></script>
